@@ -1,0 +1,220 @@
+/* ======================================================================
+   v1.14: xác minh danh tính và chống lạm dụng. Dùng token --c-* của index.css.
+   ====================================================================== */
+
+/* ---------- banner nhắc xác minh email ---------- */
+.verify-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  background: var(--c-warn-soft);
+  border: 1px solid var(--c-warn-line);
+  border-radius: var(--radius);
+  color: var(--c-ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.verify-banner__text {
+  min-width: 0;
+}
+.verify-banner .ant-btn {
+  flex: none;
+}
+.shell__content > .verify-banner,
+.public-main > .verify-banner {
+  margin-top: 0;
+}
+
+/* ---------- nhãn Đã xác minh ---------- */
+.verified-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  background: var(--c-accent-soft);
+  border: 1px solid var(--c-accent-line);
+  border-radius: var(--radius);
+  color: var(--c-accent-hover);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.verified-badge--sm {
+  padding: 0 6px;
+  font-size: 12px;
+  line-height: 18px;
+}
+.verified-badge .anticon {
+  font-size: 11px;
+}
+.job-card__companyrow {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.co-card__industry + .verified-badge {
+  margin-top: 4px;
+}
+
+/* ---------- trang kết quả xác minh email ---------- */
+.verify-result {
+  text-align: center;
+}
+.verify-result h1 {
+  margin-top: 12px;
+}
+.verify-result__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--c-line-strong);
+  border-radius: 50%;
+  color: var(--c-ink-2);
+  font-size: 18px;
+}
+.verify-result__mark--success {
+  background: var(--c-accent-soft);
+  border-color: var(--c-accent-line);
+  color: var(--c-accent);
+}
+.verify-result__mark--expired,
+.verify-result__mark--invalid,
+.verify-result__mark--error {
+  background: var(--c-warn-soft);
+  border-color: var(--c-warn-line);
+  color: var(--c-warn);
+}
+.verify-result__actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* ---------- nhập mã OTP ---------- */
+.otp-box__label {
+  display: block;
+  margin: 10px 0 4px;
+  color: var(--c-ink-2);
+  font-size: 13px;
+}
+.otp-box__label:first-child {
+  margin-top: 0;
+}
+.otp-box__row {
+  display: flex;
+  gap: 8px;
+}
+.otp-box__row .ant-input {
+  min-width: 0;
+}
+.otp-box__code.ant-input {
+  max-width: 160px;
+  letter-spacing: 0.4em;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.otp-box__error {
+  margin: 4px 0 0;
+  color: var(--c-danger);
+  font-size: 13px;
+}
+.apply-phone {
+  margin: 8px 0 0;
+}
+
+/* ---------- ô ẩn chống bot ---------- */
+.hp-field {
+  position: absolute;
+  left: -10000px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* ---------- trang xác minh công ty ---------- */
+.verify-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.verify-grid .panel {
+  margin: 0;
+}
+.verify-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.verify-form {
+  max-width: 640px;
+}
+.verify-drop {
+  margin: 0;
+  color: var(--c-ink-2);
+}
+.verify-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+  font-size: 14px;
+}
+.verify-strip__text {
+  flex: 1 1 260px;
+  min-width: 0;
+  color: var(--c-ink-2);
+}
+
+/* ---------- báo cáo tin ---------- */
+.report-reasons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.report-detail {
+  max-width: 320px;
+  white-space: pre-line;
+}
+
+@media (max-width: 767px) {
+  .verify-banner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .verify-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .otp-box__row {
+    flex-wrap: wrap;
+  }
+  .otp-box__row .ant-input {
+    flex: 1 1 140px;
+  }
+}
+
+/* ---------- ghi chú dưới ô nhập ---------- */
+.auth .ant-form-item-extra,
+.verify-form .ant-form-item-extra,
+.apply-dialog .ant-form-item-extra {
+  padding-top: 4px;
+  padding-bottom: 6px;
+  color: var(--c-ink-3);
+  font-size: 13px;
+  line-height: 1.5;
+}

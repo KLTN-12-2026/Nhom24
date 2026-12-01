@@ -1,0 +1,214 @@
+/* ======================================================================
+   v1.21: công cụ AI cho ứng viên (chấm CV theo tin, thư xin việc, luyện phỏng vấn).
+   Hệ thiết kế T12: chỉ token --c-*, viền 1px, không bóng đổ, không gradient, không emoji.
+   ====================================================================== */
+
+.ai-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ai-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---------- kết quả chấm CV ---------- */
+.ai-result {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--c-line);
+}
+.ai-result__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.ai-h3 {
+  margin: 22px 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.ai-issues {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ai-issues li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--c-line);
+}
+.ai-issues li:last-child {
+  border-bottom: 0;
+}
+.ai-issues li > .ant-tag {
+  flex: none;
+  margin-top: 2px;
+}
+.ai-suggestions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: sg;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ai-suggestions li {
+  counter-increment: sg;
+  padding: 10px 12px;
+  background: var(--c-paper);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+}
+.ai-suggestions li p {
+  margin: 4px 0 0;
+}
+.ai-suggestions .label::before {
+  content: counter(sg) '. ';
+}
+
+/* ---------- thư xin việc ---------- */
+.ai-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: end;
+  gap: 10px;
+}
+.ai-controls label {
+  display: block;
+  min-width: 0;
+}
+.ai-controls .label {
+  display: block;
+  margin-bottom: 4px;
+}
+.apply-letter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* ---------- luyện phỏng vấn ---------- */
+.ai-qlist {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ai-q {
+  padding: 16px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+}
+.ai-q__head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ai-q__no {
+  font-weight: 700;
+  color: var(--c-ink-2);
+}
+.ai-q__text {
+  margin: 8px 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.ai-q__hints {
+  margin: 0 0 10px;
+  color: var(--c-ink-2);
+}
+.ai-q__hints summary {
+  cursor: pointer;
+  color: var(--c-accent);
+  font-size: 13px;
+}
+.ai-q__hints p {
+  margin: 8px 0 0;
+}
+.ai-q__hints .label {
+  display: block;
+}
+.ai-q__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+.ai-feedback {
+  margin-top: 14px;
+  padding: 12px;
+  background: var(--c-paper);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+}
+.ai-feedback__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.ai-history {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ai-history li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--c-line);
+}
+.ai-history li:last-child {
+  border-bottom: 0;
+}
+.ai-set-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+.ai-set-row__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 767px) {
+  .ai-controls {
+    grid-template-columns: 1fr;
+  }
+  .ai-controls .ant-btn {
+    width: 100%;
+  }
+  .ai-panel__actions .ant-btn {
+    flex: 1 1 100%;
+  }
+  .ai-q {
+    padding: 12px;
+  }
+  .ai-q__actions .ant-btn {
+    width: 100%;
+  }
+}
