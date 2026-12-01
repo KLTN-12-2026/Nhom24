@@ -113,6 +113,16 @@ export const env = {
   VNPAY_RETURN_URL: str('VNPAY_RETURN_URL', ''), // trống: {CLIENT_URL}/candidate/wallet/result
 };
 
+/** MAIL_PROVIDER=smtp thiếu biến thì báo ngay lúc khởi động; chỉ nêu tên biến, không in giá trị */
+export function assertMailConfig(cfg = env) {
+  if (cfg.MAIL_PROVIDER !== 'smtp') return;
+  const missing = ['SMTP_HOST', 'SMTP_USER', 'SMTP_PASS'].filter((key) => !cfg[key]);
+  if (missing.length) {
+    throw new Error(`MAIL_PROVIDER=smtp nhưng thiếu biến môi trường: ${missing.join(', ')}`);
+  }
+}
+assertMailConfig();
+
 if (env.isProd) {
   for (const key of ['JWT_ACCESS_SECRET', 'JWT_REFRESH_SECRET']) {
     if (env[key].startsWith('change_me')) {

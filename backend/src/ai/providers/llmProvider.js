@@ -74,7 +74,7 @@ export async function generateJson({ system, prompt, jsonSchema, temperature = 0
   const fullSystem = jsonSchema
     ? `${system}\n\nKết quả phải khớp JSON Schema sau:\n${JSON.stringify(jsonSchema)}`
     : system;
-  // v1.23: trần đầu vào / đầu ra theo công cụ (CONTRACT 7.9). Kiểm tra trước cầu dao để lời gọi quá dài không tốn ngân sách.
+  // v1.23: trần đầu vào / đầu ra theo công cụ. Kiểm tra trước cầu dao để lời gọi quá dài không tốn ngân sách.
   const maxChars = AI_LIMITS.PROMPT_MAX_CHARS[tool];
   if (maxChars && fullSystem.length + String(prompt ?? '').length > maxChars) {
     throw aiError('AI_PARSE_FAILED', 'Nội dung gửi cho AI quá dài');

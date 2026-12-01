@@ -76,7 +76,7 @@ export const MOCK_CAREER_ADVICE = Object.freeze({
   ],
 });
 
-// Công cụ AI cho ứng viên (CONTRACT 7.8). Cố ý trung tính: không số liệu, không kỹ năng, không tên công ty,
+// Công cụ AI cho ứng viên. Cố ý trung tính: không số liệu, không kỹ năng, không tên công ty,
 // để qua được kiểm tra "không bịa" với mọi hồ sơ.
 export const MOCK_CV_REVIEW = Object.freeze({
   suggestions: [
@@ -120,7 +120,7 @@ export const MOCK_ANSWER_FEEDBACK = Object.freeze({
   score: 4,
 });
 
-// Chọn dữ liệu cố định theo jsonSchema.title (CONTRACT 7.5); title lạ thì trả {}
+// Chọn dữ liệu cố định theo jsonSchema.title; title lạ thì trả {}
 const FIXTURES = {
   CvReview: MOCK_CV_REVIEW,
   CoverLetter: MOCK_COVER_LETTER,

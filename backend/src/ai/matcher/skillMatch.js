@@ -38,7 +38,7 @@ const jobSkillKeys = (list) => {
 };
 
 /**
- * skillMatch trong [0,1] (CONTRACT 7.2): 0.8 · tỷ lệ bắt buộc + 0.2 · tỷ lệ ưu tiên.
+ * skillMatch trong [0,1]: 0.8 · tỷ lệ bắt buộc + 0.2 · tỷ lệ ưu tiên.
  * Tin không có skill ưu tiên thì skillMatch = tỷ lệ bắt buộc; không có skill bắt buộc thì tỷ lệ bắt buộc = 1.
  */
 export function computeSkillMatch({ profile, job }) {

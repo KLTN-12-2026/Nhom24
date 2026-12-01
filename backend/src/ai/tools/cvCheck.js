@@ -23,7 +23,7 @@ export function jobKeywords(job) {
 }
 
 /**
- * Phần thuật toán của "Chấm CV theo tin" (CONTRACT 7.8): kỹ năng bắt buộc thiếu, từ khóa chưa có, đủ/thiếu mục, độ dài.
+ * Phần thuật toán của "Chấm CV theo tin": kỹ năng bắt buộc thiếu, từ khóa chưa có, đủ/thiếu mục, độ dài.
  * `contact` = { email, phone } của tài khoản. Không gọi LLM.
  */
 export function computeCvCheck({ profile, job, contact = {} }) {

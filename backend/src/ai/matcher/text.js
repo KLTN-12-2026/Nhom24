@@ -1,7 +1,7 @@
 const clean = (v) => (typeof v === 'string' ? v.trim() : '');
 const names = (skills) => (skills ?? []).map((s) => clean(s?.name)).filter(Boolean);
 
-/** Văn bản hồ sơ đưa vào embedding (CONTRACT 7.2): headline + summary + skills + title/description các experiences */
+/** Văn bản hồ sơ đưa vào embedding: headline + summary + skills + title/description các experiences */
 export function buildProfileText(profile) {
   const p = profile ?? {};
   const skills = names((p.skills ?? []).filter((s) => s?.type !== 'language'));

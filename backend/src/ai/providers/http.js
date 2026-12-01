@@ -1,7 +1,7 @@
 import { env } from '../../config/env.js';
 import { ApiError } from '../../utils/ApiError.js';
 
-/** Phân loại AI_UNAVAILABLE (CONTRACT 7.5): hết hạn mức (429), quá tải (5xx/timeout/mạng), lỗi cấu hình (400/401/403/404...) */
+/** Phân loại AI_UNAVAILABLE: hết hạn mức (429), quá tải (5xx/timeout/mạng), lỗi cấu hình (400/401/403/404...) */
 export const AI_REASON = Object.freeze({ QUOTA: 'quota', OVERLOADED: 'overloaded', CONFIG: 'config' });
 
 const REASON_MESSAGE = {

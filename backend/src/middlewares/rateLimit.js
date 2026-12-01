@@ -25,7 +25,7 @@ export const createLimiter = ({ windowMs, limit, message, key, skip }) =>
 
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
-// v1.23: khóa đếm theo IP luôn là bản băm, không giữ IP thô trong bộ nhớ (CONTRACT 7.9)
+// v1.23: khóa đếm theo IP luôn là bản băm, không giữ IP thô trong bộ nhớ
 const ipKey = (req) => hashIp(req.ip);
 const userKey = (req) => `u:${req.user?.id ?? hashIp(req.ip)}`;
 const emailKey = (req) => `e:${String(req.body?.email ?? '').trim().toLowerCase() || hashIp(req.ip)}`;
@@ -163,7 +163,7 @@ export const registerDeviceLimiter = createLimiter({
   message: 'Thiết bị này đăng ký quá nhiều lần, vui lòng thử lại sau',
 });
 
-/** Nhóm /ai và upload CV (v1.23, CONTRACT 7.9): bùng nổ theo phút / người, theo thiết bị, theo IP, rồi theo giờ / người. Đặt sau `auth`. */
+/** Nhóm /ai và upload CV (v1.23): bùng nổ theo phút / người, theo thiết bị, theo IP, rồi theo giờ / người. Đặt sau `auth`. */
 export const aiBurstLimiter = createLimiter({
   windowMs: MINUTE,
   limit: () => env.AI_BURST_PER_MINUTE,
