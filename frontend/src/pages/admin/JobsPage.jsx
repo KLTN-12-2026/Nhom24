@@ -13,6 +13,7 @@ import PageHeader from '../../components/PageHeader';
 import VerifiedBadge from '../../components/VerifiedBadge';
 import { JobStatusTag } from '../../components/StatusTag';
 import { educationText, formatDate, formatDateTime, formatSalary } from '../../components/jobFormat';
+a
 import {
   AUTO_FLAG,
   AUTO_FLAG_LABEL,
