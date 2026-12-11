@@ -1,0 +1,19 @@
+DAVID LE
+Backend Engineer
+david.le@example.com | +84 903 555 666 | Ho Chi Minh City
+
+SUMMARY
+Backend engineer with 4.5 years of experience building microservices on the JVM and operating them in the cloud.
+
+EXPERIENCE
+Backend Engineer, FinCore (03/2022 - Present)
+- Built payment microservices with Java and Spring Boot backed by PostgreSQL and Redis.
+- Containerized services with Docker and deployed to Kubernetes on AWS.
+- Mentored two junior developers.
+
+EDUCATION
+B.Sc. in Software Engineering, HCMUS (2017 - 2021)
+
+SKILLS
+Java, Spring Boot, PostgreSQL, Redis, Docker, Kubernetes, AWS, Git
+Languages: English (fluent), Vietnamese (native)

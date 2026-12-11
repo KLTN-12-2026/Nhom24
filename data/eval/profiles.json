@@ -1,0 +1,1181 @@
+[
+  {
+    "id": "P01",
+    "headline": "Lập trình viên Frontend React (fresher)",
+    "about": "Mới tốt nghiệp, thực tập 6 tháng xây dựng giao diện web bằng React.",
+    "skills": [
+      {
+        "name": "React",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "JavaScript",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "HTML",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "CSS",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "Git",
+        "type": "tool",
+        "level": "intermediate"
+      }
+    ],
+    "experiences": [
+      {
+        "company": "Startup Pixel",
+        "title": "Frontend Intern",
+        "startDate": "2025-12",
+        "endDate": "2026-06",
+        "isCurrent": false,
+        "description": "Xây dựng các trang giao diện bằng React, tích hợp API.",
+        "technologies": [
+          "react",
+          "javascript"
+        ]
+      }
+    ],
+    "educations": [
+      {
+        "school": "ĐH Công nghệ Thông tin",
+        "degree": "bachelor",
+        "major": "Công nghệ thông tin",
+        "startYear": 2022,
+        "endYear": 2026
+      }
+    ],
+    "languages": [
+      {
+        "name": "English",
+        "level": "B1"
+      }
+    ],
+    "totalYearsExperience": 0.5,
+    "highestEducation": "bachelor",
+    "primaryField": "it-software",
+    "seniority": "fresher",
+    "groundTruth": {
+      "targetRole": "Frontend Developer",
+      "primaryField": "it-software",
+      "seniority": "fresher"
+    }
+  },
+  {
+    "id": "P02",
+    "headline": "Lập trình viên Backend Node.js",
+    "about": "2,5 năm kinh nghiệm xây dựng API với Node.js và MongoDB cho ứng dụng thương mại.",
+    "skills": [
+      {
+        "name": "Node.js",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "JavaScript",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "MongoDB",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "REST API",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "TypeScript",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "Git",
+        "type": "tool",
+        "level": "intermediate"
+      },
+      {
+        "name": "Docker",
+        "type": "tool",
+        "level": "intermediate"
+      }
+    ],
+    "experiences": [
+      {
+        "company": "ShopNow",
+        "title": "Backend Developer",
+        "startDate": "2024-04",
+        "endDate": null,
+        "isCurrent": true,
+        "description": "Phát triển API đơn hàng và thanh toán bằng Node.js, MongoDB.",
+        "technologies": [
+          "node.js",
+          "mongodb"
+        ]
+      },
+      {
+        "company": "WebSoft",
+        "title": "Junior Developer",
+        "startDate": "2023-09",
+        "endDate": "2024-03",
+        "isCurrent": false,
+        "description": "Viết dịch vụ REST bằng Express.",
+        "technologies": [
+          "node.js",
+          "javascript"
+        ]
+      }
+    ],
+    "educations": [
+      {
+        "school": "ĐH Bách Khoa",
+        "degree": "bachelor",
+        "major": "Khoa học máy tính",
+        "startYear": 2019,
+        "endYear": 2023
+      }
+    ],
+    "languages": [
+      {
+        "name": "English",
+        "level": "B1"
+      }
+    ],
+    "totalYearsExperience": 2.5,
+    "highestEducation": "bachelor",
+    "primaryField": "it-software",
+    "seniority": "junior",
+    "groundTruth": {
+      "targetRole": "Backend Developer",
+      "primaryField": "it-software",
+      "seniority": "junior"
+    }
+  },
+  {
+    "id": "P03",
+    "headline": "Senior Fullstack Engineer",
+    "about": "6 năm xây dựng hệ thống web quy mô lớn với React, Node.js và hạ tầng AWS.",
+    "skills": [
+      {
+        "name": "React",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "Node.js",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "PostgreSQL",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "TypeScript",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "JavaScript",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "AWS",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "Kubernetes",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "Docker",
+        "type": "tool",
+        "level": "intermediate"
+      },
+      {
+        "name": "Git",
+        "type": "tool",
+        "level": "intermediate"
+      }
+    ],
+    "experiences": [
+      {
+        "company": "FinTechVN",
+        "title": "Senior Engineer",
+        "startDate": "2022-01",
+        "endDate": null,
+        "isCurrent": true,
+        "description": "Thiết kế kiến trúc dịch vụ thanh toán, triển khai Kubernetes trên AWS.",
+        "technologies": [
+          "react",
+          "node.js",
+          "postgresql",
+          "aws",
+          "kubernetes"
+        ]
+      },
+      {
+        "company": "EcomPlus",
+        "title": "Fullstack Developer",
+        "startDate": "2020-07",
+        "endDate": "2021-12",
+        "isCurrent": false,
+        "description": "Phát triển nền tảng thương mại điện tử.",
+        "technologies": [
+          "react",
+          "node.js"
+        ]
+      }
+    ],
+    "educations": [
+      {
+        "school": "ĐH Khoa học Tự nhiên",
+        "degree": "bachelor",
+        "major": "Công nghệ thông tin",
+        "startYear": 2016,
+        "endYear": 2020
+      }
+    ],
+    "languages": [
+      {
+        "name": "English",
+        "level": "B1"
+      }
+    ],
+    "totalYearsExperience": 6,
+    "highestEducation": "bachelor",
+    "primaryField": "it-software",
+    "seniority": "senior",
+    "groundTruth": {
+      "targetRole": "Senior Fullstack Engineer",
+      "primaryField": "it-software",
+      "seniority": "senior"
+    }
+  },
+  {
+    "id": "P04",
+    "headline": "Java Backend Developer",
+    "about": "3,5 năm phát triển dịch vụ Java Spring Boot cho hệ thống ngân hàng.",
+    "skills": [
+      {
+        "name": "Java",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "Spring Boot",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "MySQL",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "Redis",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "Microservices",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "Docker",
+        "type": "tool",
+        "level": "intermediate"
+      },
+      {
+        "name": "Git",
+        "type": "tool",
+        "level": "intermediate"
+      }
+    ],
+    "experiences": [
+      {
+        "company": "BankTech",
+        "title": "Java Developer",
+        "startDate": "2023-02",
+        "endDate": null,
+        "isCurrent": true,
+        "description": "Phát triển microservices xử lý giao dịch bằng Spring Boot và MySQL.",
+        "technologies": [
+          "java",
+          "spring boot",
+          "mysql",
+          "redis"
+        ]
+      }
+    ],
+    "educations": [
+      {
+        "school": "ĐH Bách Khoa Hà Nội",
+        "degree": "bachelor",
+        "major": "Kỹ thuật phần mềm",
+        "startYear": 2018,
+        "endYear": 2022
+      }
+    ],
+    "languages": [
+      {
+        "name": "English",
+        "level": "B1"
+      }
+    ],
+    "totalYearsExperience": 3.5,
+    "highestEducation": "bachelor",
+    "primaryField": "it-software",
+    "seniority": "middle",
+    "groundTruth": {
+      "targetRole": "Java Backend Developer",
+      "primaryField": "it-software",
+      "seniority": "middle"
+    }
+  },
+  {
+    "id": "P05",
+    "headline": "Python Backend Developer",
+    "about": "1,5 năm viết API Django cho nền tảng học trực tuyến.",
+    "skills": [
+      {
+        "name": "Python",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "Django",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "PostgreSQL",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "REST API",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "Git",
+        "type": "tool",
+        "level": "intermediate"
+      },
+      {
+        "name": "Docker",
+        "type": "tool",
+        "level": "intermediate"
+      }
+    ],
+    "experiences": [
+      {
+        "company": "EduLab",
+        "title": "Backend Developer",
+        "startDate": "2025-01",
+        "endDate": null,
+        "isCurrent": true,
+        "description": "Xây dựng API Django, truy vấn PostgreSQL, viết kiểm thử.",
+        "technologies": [
+          "python",
+          "django",
+          "postgresql"
+        ]
+      }
+    ],
+    "educations": [
+      {
+        "school": "ĐH Công nghiệp",
+        "degree": "bachelor",
+        "major": "Hệ thống thông tin",
+        "startYear": 2020,
+        "endYear": 2024
+      }
+    ],
+    "languages": [
+      {
+        "name": "English",
+        "level": "B1"
+      }
+    ],
+    "totalYearsExperience": 1.5,
+    "highestEducation": "bachelor",
+    "primaryField": "it-software",
+    "seniority": "junior",
+    "groundTruth": {
+      "targetRole": "Python Developer",
+      "primaryField": "it-software",
+      "seniority": "junior"
+    }
+  },
+  {
+    "id": "P06",
+    "headline": "Data Analyst (fresher)",
+    "about": "Phân tích dữ liệu bán hàng bằng SQL, Excel và Power BI.",
+    "skills": [
+      {
+        "name": "SQL",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "Excel",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "Power BI",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "Python",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "Statistics",
+        "type": "technical",
+        "level": "intermediate"
+      }
+    ],
+    "experiences": [
+      {
+        "company": "RetailCo",
+        "title": "Data Analyst Intern",
+        "startDate": "2025-09",
+        "endDate": "2026-05",
+        "isCurrent": false,
+        "description": "Làm báo cáo doanh số và dashboard Power BI.",
+        "technologies": [
+          "sql",
+          "power bi",
+          "excel"
+        ]
+      }
+    ],
+    "educations": [
+      {
+        "school": "ĐH Kinh tế",
+        "degree": "bachelor",
+        "major": "Hệ thống thông tin quản lý",
+        "startYear": 2022,
+        "endYear": 2026
+      }
+    ],
+    "languages": [
+      {
+        "name": "English",
+        "level": "B1"
+      }
+    ],
+    "totalYearsExperience": 0.5,
+    "highestEducation": "bachelor",
+    "primaryField": "it-data-ai",
+    "seniority": "fresher",
+    "groundTruth": {
+      "targetRole": "Data Analyst",
+      "primaryField": "it-data-ai",
+      "seniority": "fresher"
+    }
+  },
+  {
+    "id": "P07",
+    "headline": "Machine Learning / NLP Engineer",
+    "about": "3 năm xây dựng và triển khai mô hình NLP, học máy bằng Python và PyTorch.",
+    "skills": [
+      {
+        "name": "Python",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "Machine Learning",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "PyTorch",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "NLP",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "Statistics",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "SQL",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "Docker",
+        "type": "tool",
+        "level": "intermediate"
+      }
+    ],
+    "experiences": [
+      {
+        "company": "AIVision",
+        "title": "ML Engineer",
+        "startDate": "2023-08",
+        "endDate": null,
+        "isCurrent": true,
+        "description": "Huấn luyện mô hình phân loại văn bản, đóng gói bằng Docker.",
+        "technologies": [
+          "python",
+          "pytorch",
+          "nlp",
+          "docker"
+        ]
+      }
+    ],
+    "educations": [
+      {
+        "school": "ĐH Quốc gia",
+        "degree": "master",
+        "major": "Khoa học dữ liệu",
+        "startYear": 2021,
+        "endYear": 2023
+      }
+    ],
+    "languages": [
+      {
+        "name": "English",
+        "level": "B1"
+      }
+    ],
+    "totalYearsExperience": 3,
+    "highestEducation": "master",
+    "primaryField": "it-data-ai",
+    "seniority": "middle",
+    "groundTruth": {
+      "targetRole": "Machine Learning Engineer",
+      "primaryField": "it-data-ai",
+      "seniority": "middle"
+    }
+  },
+  {
+    "id": "P08",
+    "headline": "DevOps / Cloud Engineer",
+    "about": "4 năm vận hành hạ tầng AWS, CI/CD và Kubernetes.",
+    "skills": [
+      {
+        "name": "Linux",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "AWS",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "Kubernetes",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "Terraform",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "CI/CD",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "Docker",
+        "type": "tool",
+        "level": "intermediate"
+      },
+      {
+        "name": "Git",
+        "type": "tool",
+        "level": "intermediate"
+      }
+    ],
+    "experiences": [
+      {
+        "company": "CloudOps",
+        "title": "DevOps Engineer",
+        "startDate": "2022-10",
+        "endDate": null,
+        "isCurrent": true,
+        "description": "Quản lý hạ tầng bằng Terraform, xây pipeline CI/CD, vận hành Kubernetes.",
+        "technologies": [
+          "aws",
+          "terraform",
+          "kubernetes",
+          "docker",
+          "linux"
+        ]
+      }
+    ],
+    "educations": [
+      {
+        "school": "ĐH Bách Khoa",
+        "degree": "bachelor",
+        "major": "Mạng máy tính",
+        "startYear": 2017,
+        "endYear": 2021
+      }
+    ],
+    "languages": [
+      {
+        "name": "English",
+        "level": "B1"
+      }
+    ],
+    "totalYearsExperience": 4,
+    "highestEducation": "bachelor",
+    "primaryField": "it-infra-security",
+    "seniority": "middle",
+    "groundTruth": {
+      "targetRole": "DevOps Engineer",
+      "primaryField": "it-infra-security",
+      "seniority": "middle"
+    }
+  },
+  {
+    "id": "P09",
+    "headline": "QA Engineer",
+    "about": "2 năm kiểm thử phần mềm, viết kiểm thử tự động bằng Selenium và kiểm thử API với Postman.",
+    "skills": [
+      {
+        "name": "Software Testing",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "Test Case",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "SQL",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "Selenium",
+        "type": "tool",
+        "level": "intermediate"
+      },
+      {
+        "name": "Postman",
+        "type": "tool",
+        "level": "intermediate"
+      },
+      {
+        "name": "Jira",
+        "type": "tool",
+        "level": "intermediate"
+      }
+    ],
+    "experiences": [
+      {
+        "company": "SoftQA",
+        "title": "QA Engineer",
+        "startDate": "2024-08",
+        "endDate": null,
+        "isCurrent": true,
+        "description": "Viết test case, tự động hóa kiểm thử web bằng Selenium, kiểm thử API.",
+        "technologies": [
+          "selenium",
+          "postman",
+          "sql"
+        ]
+      }
+    ],
+    "educations": [
+      {
+        "school": "ĐH Công nghệ Thông tin",
+        "degree": "bachelor",
+        "major": "Kỹ thuật phần mềm",
+        "startYear": 2020,
+        "endYear": 2024
+      }
+    ],
+    "languages": [
+      {
+        "name": "English",
+        "level": "B1"
+      }
+    ],
+    "totalYearsExperience": 2,
+    "highestEducation": "bachelor",
+    "primaryField": "it-software",
+    "seniority": "junior",
+    "groundTruth": {
+      "targetRole": "QA Engineer",
+      "primaryField": "it-software",
+      "seniority": "junior"
+    }
+  },
+  {
+    "id": "P10",
+    "headline": "Business Analyst / Scrum Master",
+    "about": "5 năm phân tích nghiệp vụ và dẫn dắt dự án theo Agile/Scrum.",
+    "skills": [
+      {
+        "name": "Business Analysis",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "SQL",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "UML",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "Agile",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "Scrum",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "Project Management",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "Jira",
+        "type": "tool",
+        "level": "intermediate"
+      }
+    ],
+    "experiences": [
+      {
+        "company": "ERPSolutions",
+        "title": "Business Analyst",
+        "startDate": "2021-06",
+        "endDate": null,
+        "isCurrent": true,
+        "description": "Phân tích yêu cầu, viết tài liệu, điều phối sprint với vai trò Scrum Master.",
+        "technologies": [
+          "jira",
+          "sql",
+          "scrum"
+        ]
+      }
+    ],
+    "educations": [
+      {
+        "school": "ĐH Kinh tế",
+        "degree": "bachelor",
+        "major": "Hệ thống thông tin quản lý",
+        "startYear": 2016,
+        "endYear": 2020
+      }
+    ],
+    "languages": [
+      {
+        "name": "English",
+        "level": "B1"
+      }
+    ],
+    "totalYearsExperience": 5,
+    "highestEducation": "bachelor",
+    "primaryField": "it-software",
+    "seniority": "senior",
+    "groundTruth": {
+      "targetRole": "Business Analyst",
+      "primaryField": "it-software",
+      "seniority": "senior"
+    }
+  },
+  {
+    "id": "P11",
+    "headline": "UI/UX Designer",
+    "about": "2 năm thiết kế giao diện ứng dụng di động và web bằng Figma.",
+    "skills": [
+      {
+        "name": "UI Design",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "Prototyping",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "User Research",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "Figma",
+        "type": "tool",
+        "level": "intermediate"
+      },
+      {
+        "name": "Photoshop",
+        "type": "tool",
+        "level": "intermediate"
+      },
+      {
+        "name": "Illustrator",
+        "type": "tool",
+        "level": "intermediate"
+      }
+    ],
+    "experiences": [
+      {
+        "company": "DesignHub",
+        "title": "UI/UX Designer",
+        "startDate": "2024-07",
+        "endDate": null,
+        "isCurrent": true,
+        "description": "Thiết kế giao diện, làm prototype Figma, nghiên cứu người dùng.",
+        "technologies": [
+          "figma",
+          "photoshop"
+        ]
+      }
+    ],
+    "educations": [
+      {
+        "school": "ĐH Mỹ thuật Công nghiệp",
+        "degree": "bachelor",
+        "major": "Thiết kế đồ họa",
+        "startYear": 2020,
+        "endYear": 2024
+      }
+    ],
+    "languages": [
+      {
+        "name": "English",
+        "level": "B1"
+      }
+    ],
+    "totalYearsExperience": 2,
+    "highestEducation": "bachelor",
+    "primaryField": "design",
+    "seniority": "junior",
+    "groundTruth": {
+      "targetRole": "UI/UX Designer",
+      "primaryField": "design",
+      "seniority": "junior"
+    }
+  },
+  {
+    "id": "P12",
+    "headline": "Digital Marketing Manager",
+    "about": "5 năm chạy quảng cáo đa kênh, SEO và quản lý nội dung.",
+    "skills": [
+      {
+        "name": "Google Ads",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "Facebook Ads",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "SEO",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "Content Marketing",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "Copywriting",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "Google Analytics",
+        "type": "tool",
+        "level": "intermediate"
+      }
+    ],
+    "experiences": [
+      {
+        "company": "BrandUp",
+        "title": "Digital Marketing Lead",
+        "startDate": "2021-05",
+        "endDate": null,
+        "isCurrent": true,
+        "description": "Quản lý ngân sách quảng cáo, tối ưu SEO và chiến dịch nội dung.",
+        "technologies": [
+          "google ads",
+          "facebook ads",
+          "seo"
+        ]
+      }
+    ],
+    "educations": [
+      {
+        "school": "ĐH Ngoại thương",
+        "degree": "bachelor",
+        "major": "Marketing",
+        "startYear": 2016,
+        "endYear": 2020
+      }
+    ],
+    "languages": [
+      {
+        "name": "English",
+        "level": "B1"
+      }
+    ],
+    "totalYearsExperience": 5,
+    "highestEducation": "bachelor",
+    "primaryField": "marketing",
+    "seniority": "senior",
+    "groundTruth": {
+      "targetRole": "Digital Marketing Manager",
+      "primaryField": "marketing",
+      "seniority": "senior"
+    }
+  },
+  {
+    "id": "P13",
+    "headline": "Nhân viên Kinh doanh B2B",
+    "about": "2 năm bán giải pháp phần mềm cho doanh nghiệp, thành thạo CRM và đàm phán.",
+    "skills": [
+      {
+        "name": "Bán hàng B2B",
+        "type": "soft",
+        "level": "intermediate"
+      },
+      {
+        "name": "Đàm phán",
+        "type": "soft",
+        "level": "intermediate"
+      },
+      {
+        "name": "Tiếng Anh",
+        "type": "soft",
+        "level": "intermediate"
+      },
+      {
+        "name": "CRM",
+        "type": "tool",
+        "level": "intermediate"
+      },
+      {
+        "name": "Excel",
+        "type": "tool",
+        "level": "intermediate"
+      }
+    ],
+    "experiences": [
+      {
+        "company": "SoftSell",
+        "title": "Sales Executive",
+        "startDate": "2024-06",
+        "endDate": null,
+        "isCurrent": true,
+        "description": "Tìm khách hàng doanh nghiệp, đàm phán và chốt hợp đồng, quản lý CRM.",
+        "technologies": [
+          "crm",
+          "excel"
+        ]
+      }
+    ],
+    "educations": [
+      {
+        "school": "ĐH Kinh tế",
+        "degree": "bachelor",
+        "major": "Quản trị kinh doanh",
+        "startYear": 2020,
+        "endYear": 2024
+      }
+    ],
+    "languages": [
+      {
+        "name": "English",
+        "level": "B1"
+      }
+    ],
+    "totalYearsExperience": 2,
+    "highestEducation": "bachelor",
+    "primaryField": "sales",
+    "seniority": "junior",
+    "groundTruth": {
+      "targetRole": "Sales Executive",
+      "primaryField": "sales",
+      "seniority": "junior"
+    }
+  },
+  {
+    "id": "P14",
+    "headline": "Kế toán tổng hợp",
+    "about": "4 năm kế toán tổng hợp, lập báo cáo thuế và quyết toán bằng MISA.",
+    "skills": [
+      {
+        "name": "Kế toán tổng hợp",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "Báo cáo thuế",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "Kế toán thuế",
+        "type": "technical",
+        "level": "intermediate"
+      },
+      {
+        "name": "MISA",
+        "type": "tool",
+        "level": "intermediate"
+      },
+      {
+        "name": "Excel",
+        "type": "tool",
+        "level": "intermediate"
+      }
+    ],
+    "experiences": [
+      {
+        "company": "Công ty TNHH An Phát",
+        "title": "Kế toán tổng hợp",
+        "startDate": "2022-08",
+        "endDate": null,
+        "isCurrent": true,
+        "description": "Hạch toán, lập báo cáo tài chính và tờ khai thuế trên MISA.",
+        "technologies": [
+          "misa",
+          "excel"
+        ]
+      }
+    ],
+    "educations": [
+      {
+        "school": "ĐH Tài chính - Marketing",
+        "degree": "bachelor",
+        "major": "Kế toán",
+        "startYear": 2018,
+        "endYear": 2022
+      }
+    ],
+    "languages": [
+      {
+        "name": "English",
+        "level": "B1"
+      }
+    ],
+    "totalYearsExperience": 4,
+    "highestEducation": "bachelor",
+    "primaryField": "finance-accounting",
+    "seniority": "middle",
+    "groundTruth": {
+      "targetRole": "Kế toán tổng hợp",
+      "primaryField": "finance-accounting",
+      "seniority": "middle"
+    }
+  },
+  {
+    "id": "P15",
+    "headline": "Chuyên viên Tuyển dụng",
+    "about": "2 năm tuyển dụng nhân sự khối công nghệ và kinh doanh.",
+    "skills": [
+      {
+        "name": "Tuyển dụng",
+        "type": "soft",
+        "level": "intermediate"
+      },
+      {
+        "name": "Phỏng vấn",
+        "type": "soft",
+        "level": "intermediate"
+      },
+      {
+        "name": "Employer Branding",
+        "type": "soft",
+        "level": "intermediate"
+      },
+      {
+        "name": "LinkedIn",
+        "type": "tool",
+        "level": "intermediate"
+      },
+      {
+        "name": "Excel",
+        "type": "tool",
+        "level": "intermediate"
+      }
+    ],
+    "experiences": [
+      {
+        "company": "TalentBridge",
+        "title": "HR Recruiter",
+        "startDate": "2024-05",
+        "endDate": null,
+        "isCurrent": true,
+        "description": "Sourcing trên LinkedIn, sàng lọc CV, phỏng vấn ứng viên.",
+        "technologies": [
+          "linkedin",
+          "excel"
+        ]
+      }
+    ],
+    "educations": [
+      {
+        "school": "ĐH Kinh tế Quốc dân",
+        "degree": "bachelor",
+        "major": "Quản trị nhân lực",
+        "startYear": 2020,
+        "endYear": 2024
+      }
+    ],
+    "languages": [
+      {
+        "name": "English",
+        "level": "B1"
+      }
+    ],
+    "totalYearsExperience": 2,
+    "highestEducation": "bachelor",
+    "primaryField": "hr-admin",
+    "seniority": "junior",
+    "groundTruth": {
+      "targetRole": "HR Recruiter",
+      "primaryField": "hr-admin",
+      "seniority": "junior"
+    }
+  }
+]

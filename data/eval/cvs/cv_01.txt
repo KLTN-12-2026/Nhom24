@@ -1,0 +1,20 @@
+NGUYỄN MINH ANH
+Lập trình viên Frontend (Fresher)
+Email: minhanh.nguyen@example.com | ĐT: 0901 111 222 | Hồ Chí Minh
+
+MỤC TIÊU NGHỀ NGHIỆP
+Mong muốn trở thành lập trình viên Frontend, đóng góp vào sản phẩm web chất lượng và tiếp tục học hỏi.
+
+KỸ NĂNG
+- Lập trình: JavaScript, React, HTML, CSS
+- Công cụ: Git, Figma
+- Kỹ năng mềm: làm việc nhóm, giao tiếp
+- Ngoại ngữ: Tiếng Anh (IELTS 6.0)
+
+KINH NGHIỆM
+Frontend Intern - Startup Pixel (12/2025 - 06/2026)
+- Xây dựng các trang giao diện bằng React và gọi API.
+- Phối hợp với designer qua Figma, quản lý mã nguồn bằng Git.
+
+HỌC VẤN
+Đại học Công nghệ Thông tin - Cử nhân Công nghệ thông tin (2022 - 2026)

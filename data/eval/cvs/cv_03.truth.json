@@ -1,0 +1,17 @@
+{
+  "fullName": "David Le",
+  "highestEducation": "bachelor",
+  "primaryField": "it-software",
+  "seniority": "middle",
+  "totalYearsExperience": 4.5,
+  "skills": [
+    "Java",
+    "Spring Boot",
+    "PostgreSQL",
+    "Redis",
+    "Docker",
+    "Kubernetes",
+    "AWS",
+    "Git"
+  ]
+}
