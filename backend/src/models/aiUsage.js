@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 
 const { ObjectId } = mongoose.Schema.Types;
 
-// Đếm lượt AI theo người và theo ngày giờ Việt Nam
+// Đếm lượt AI theo người và theo ngày giờ Việt Nam (CONTRACT 6.19)
 const aiUsageSchema = new mongoose.Schema(
   {
     userId: { type: ObjectId, ref: 'User', required: true },

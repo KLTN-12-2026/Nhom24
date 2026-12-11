@@ -1,7 +1,7 @@
 import { WALLET } from './constants.js';
 import { env } from './env.js';
 
-// Bảng giá ví điểm. Đọc từ biến môi trường mỗi lần gọi (test và vận hành đổi được), không viết cứng ở nơi khác.
+// Bảng giá ví điểm (CONTRACT 7.10). Đọc từ biến môi trường mỗi lần gọi (test và vận hành đổi được), không viết cứng ở nơi khác.
 
 const DEFAULT_PACKAGES = [
   { id: 'p20', points: 20, bonusPoints: 0 },

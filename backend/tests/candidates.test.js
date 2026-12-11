@@ -83,6 +83,25 @@ describe('GET/PUT /candidates/me', () => {
     );
     expect((await CandidateProfile.findOne({ userId: candidate.id })).headline).toBeUndefined();
   });
+
+  it('đổi họ tên: lưu vào tài khoản; trống, null hoặc quá dài thì VALIDATION_ERROR và giữ tên cũ', async () => {
+    const candidate = await registerUser('candidate');
+    const res = await request(app).put(`${API}/candidates/me`).set(candidate.auth).send({ fullName: '  Trần Thị Bình  ' });
+    expect(res.status).toBe(200);
+    expect(res.body.data.fullName).toBe('Trần Thị Bình');
+    const me = await request(app).get(`${API}/auth/me`).set(candidate.auth);
+    expect(me.body.data.user.fullName).toBe('Trần Thị Bình');
+
+    for (const fullName of ['   ', null, 'a'.repeat(101)]) {
+      const bad = await request(app).put(`${API}/candidates/me`).set(candidate.auth).send({ fullName });
+      expect(bad.status).toBe(400);
+      expect(bad.body.error.details.map((d) => d.field)).toContain('fullName');
+    }
+
+    // Không gửi fullName thì tên giữ nguyên
+    const other = await request(app).put(`${API}/candidates/me`).set(candidate.auth).send({ headline: 'Mới' });
+    expect(other.body.data.fullName).toBe('Trần Thị Bình');
+  });
 });
 
 describe('saved-jobs', () => {

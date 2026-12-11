@@ -34,7 +34,7 @@ const job = (overrides = {}) => ({
   ...overrides,
 });
 
-describe('JobPosting JSON-LD (v1.24)', () => {
+describe('JobPosting JSON-LD (CONTRACT 8.10, v1.24)', () => {
   it('tin còn hạn có đủ trường bắt buộc của Google', () => {
     const ld = buildJobPosting(job(), { origin, now: NOW, logoUrl: 'https://api.example.vn/media/logos/a.webp' });
     expect(ld['@type']).toBe('JobPosting');

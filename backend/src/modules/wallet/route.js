@@ -6,7 +6,7 @@ import { validate } from '../../middlewares/validate.js';
 import * as controller from './controller.js';
 import { createOrderBodySchema, idParamsSchema, mockPayBodySchema, ordersQuerySchema, transactionsQuerySchema } from './validation.js';
 
-// Ví điểm. Callback và return là public nhưng có giới hạn theo IP đã băm và luôn xác minh chữ ký.
+// Ví điểm (CONTRACT 8.16). Callback và return là public nhưng có giới hạn theo IP đã băm và luôn xác minh chữ ký.
 const router = Router();
 
 router.get('/pricing', controller.pricing);

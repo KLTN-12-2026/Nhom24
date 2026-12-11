@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 
 const { ObjectId, Mixed } = mongoose.Schema.Types;
 
-// Lịch sử luyện phỏng vấn
+// Lịch sử luyện phỏng vấn (CONTRACT 6.18)
 const interviewPracticeSchema = new mongoose.Schema(
   {
     userId: { type: ObjectId, ref: 'User', required: true },

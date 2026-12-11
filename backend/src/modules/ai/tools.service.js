@@ -10,7 +10,7 @@ import { lockKeyOf, walletGate } from '../wallet/gate.js';
 import { getBalance } from '../wallet/ledger.js';
 import { getUsage } from './quota.js';
 
-// Ba công cụ AI cho ứng viên. Mã tính toán nằm ở src/ai/tools; ở đây chỉ nạp dữ liệu,
+// Ba công cụ AI cho ứng viên (CONTRACT 7.8, 8.13). Mã tính toán nằm ở src/ai/tools; ở đây chỉ nạp dữ liệu,
 // dùng lại kết quả đã lưu (so băm), trừ lượt AI và lưu kết quả. Không ghi nội dung hồ sơ, tin hay câu trả lời vào log.
 
 const idOf = (doc) => String(doc._id);

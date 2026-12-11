@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 
 const { ObjectId, Mixed } = mongoose.Schema.Types;
 
-// Kết quả ba công cụ AI của ứng viên. Cache chỉ dùng bản `aiGenerated=true` cùng `inputHash`.
+// Kết quả ba công cụ AI của ứng viên (CONTRACT 6.17, 7.8). Cache chỉ dùng bản `aiGenerated=true` cùng `inputHash`.
 const aiToolResultSchema = new mongoose.Schema(
   {
     userId: { type: ObjectId, ref: 'User', required: true },

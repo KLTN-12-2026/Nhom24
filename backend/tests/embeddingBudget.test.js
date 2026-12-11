@@ -36,7 +36,7 @@ afterEach(() => {
 
 const today = () => AiDailyStat.findOne({ day: usageDay() }).lean();
 
-describe('embedding qua cầu dao ngân sách tổng (v1.24)', () => {
+describe('embedding qua cầu dao ngân sách tổng (CONTRACT 7.9, v1.24)', () => {
   it('mỗi lần embed cộng đúng một lượt cho công cụ embedding, một lô vẫn là một lượt', async () => {
     await embedTexts(['một']);
     await embedTexts(['hai', 'ba', 'bốn']);

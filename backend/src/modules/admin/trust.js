@@ -6,7 +6,7 @@ import { getSettingsView, recordEvent, updateSettings as saveSettings } from '..
 import { createNotification } from '../notifications/service.js';
 import { toOwner } from './moderation.js';
 
-// Thao tác kiểm duyệt của admin: gỡ tin, cờ "luôn duyệt tay", thu hồi xác minh, cài đặt tự đăng.
+// Thao tác kiểm duyệt của admin (CONTRACT 7.11, 8.9): gỡ tin, cờ "luôn duyệt tay", thu hồi xác minh, cài đặt tự đăng.
 
 const OWNER_FIELDS = 'fullName email phone status role';
 

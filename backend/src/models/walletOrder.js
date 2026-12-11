@@ -3,7 +3,7 @@ import { WALLET } from '../config/constants.js';
 
 const { ObjectId } = mongoose.Schema.Types;
 
-// Đơn nạp điểm. Không lưu thông tin thẻ hay chuỗi callback thô
+// Đơn nạp điểm (CONTRACT 6.25). Không lưu thông tin thẻ hay chuỗi callback thô
 const walletOrderSchema = new mongoose.Schema(
   {
     userId: { type: ObjectId, ref: 'User', required: true },

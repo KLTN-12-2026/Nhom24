@@ -281,7 +281,7 @@ export async function update(user, id, body) {
 }
 
 /**
- * Sửa trường quan trọng: tin đang đăng được kiểm tra lại, vượt thì giữ nguyên, ngược lại về chờ duyệt
+ * Sửa trường quan trọng (CONTRACT 7.11): tin đang đăng được kiểm tra lại, vượt thì giữ nguyên, ngược lại về chờ duyệt
  * (công ty chưa verified luôn về chờ duyệt); tin đang chờ chỉ làm mới dấu hiệu cho admin xem.
  */
 async function moderateEdit(user, job, fields) {

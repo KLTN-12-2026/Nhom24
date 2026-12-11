@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 
-// Ngữ cảnh theo request: cho lớp gọi LLM biết lượt gọi này của ai mà không phải truyền userId qua mọi hàm
+// Ngữ cảnh theo request (CONTRACT 7.9): cho lớp gọi LLM biết lượt gọi này của ai mà không phải truyền userId qua mọi hàm
 const storage = new AsyncLocalStorage();
 
 /** Gắn userId cho phần còn lại của chuỗi xử lý request hiện tại (gọi từ middleware auth) */

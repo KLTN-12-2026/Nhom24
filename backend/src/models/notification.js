@@ -15,7 +15,7 @@ const notificationSchema = new mongoose.Schema(
 );
 
 notificationSchema.index({ userId: 1, isRead: 1, createdAt: -1 });
-// v1.23: thông báo cũ tự xóa
+// v1.23: thông báo cũ tự xóa (CONTRACT 6.22)
 notificationSchema.index({ createdAt: 1 }, { expireAfterSeconds: PRIVACY.NOTIFICATION_TTL_DAYS * 86400 });
 
 export const Notification =

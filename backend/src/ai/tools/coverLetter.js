@@ -77,7 +77,7 @@ export function templateLetter({ fullName, profile, job, companyName, tone, leng
 }
 
 /**
- * CoverLetter. LLM chỉ viết văn bản từ dữ liệu hồ sơ và tin; câu có số liệu, kỹ năng hay công ty không có
+ * CoverLetter (CONTRACT 7.8). LLM chỉ viết văn bản từ dữ liệu hồ sơ và tin; câu có số liệu, kỹ năng hay công ty không có
  * trong hồ sơ bị loại. Không còn đủ nội dung hoặc LLM lỗi thì dùng thư mẫu (`aiGenerated=false`).
  */
 export async function buildCoverLetter({ profile, job, fullName, companyName, tone, length, gate }) {

@@ -3,7 +3,7 @@ import { AUTO_FLAG, JOB_STATUS, MODERATION_ACTION, PENDING_REASON } from '../con
 
 const { ObjectId } = mongoose.Schema.Types;
 
-// Nhật ký kiểm duyệt, chỉ thêm. Không lưu nội dung tin, chỉ tên trường đã đổi.
+// Nhật ký kiểm duyệt, chỉ thêm (CONTRACT 6.27). Không lưu nội dung tin, chỉ tên trường đã đổi.
 const moderationEventSchema = new mongoose.Schema(
   {
     jobId: { type: ObjectId, ref: 'Job' },

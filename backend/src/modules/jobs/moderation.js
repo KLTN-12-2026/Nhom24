@@ -5,7 +5,7 @@ import { AppSetting, Job, JobReport, ModerationEvent, User } from '../../models/
 import { createNotification } from '../notifications/service.js';
 import { checkJobContent } from './autoCheck.js';
 
-// Quyết định tự đăng, nhật ký kiểm duyệt và hậu kiểm. Không ném lỗi ra ngoài cho phần ghi nhật ký / thông báo.
+// Quyết định tự đăng, nhật ký kiểm duyệt và hậu kiểm (CONTRACT 7.11). Không ném lỗi ra ngoài cho phần ghi nhật ký / thông báo.
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const SETTING_KEY = 'jobModeration';

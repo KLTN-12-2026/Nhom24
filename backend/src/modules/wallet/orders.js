@@ -10,7 +10,7 @@ import { createNotification } from '../notifications/service.js';
 import { runInTransaction } from '../../config/db.js';
 import { applyEntry, ensureWallet } from './ledger.js';
 
-// Đơn nạp điểm và callback của cổng thanh toán.
+// Đơn nạp điểm và callback của cổng thanh toán (CONTRACT 7.10, 8.16).
 // Điểm CHỈ được cộng trong processCallback (callback phía máy chủ đã xác minh chữ ký, mã đơn, số tiền, trạng thái).
 
 const PROBLEM_LOG = (text) => {
@@ -51,7 +51,7 @@ async function ownOrder(user, id) {
   return order;
 }
 
-/** POST /wallet/orders/:id/pay: cấp lại đường dẫn thanh toán cho đơn chờ còn hạn */
+/** POST /wallet/orders/:id/pay: cấp lại đường dẫn thanh toán cho đơn chờ còn hạn (CONTRACT 8.16) */
 export async function resumeOrder(user, id, ipAddr) {
   const order = await ownOrder(user, id);
   if (order.status !== 'pending') throw new ApiError('CONFLICT', 'Đơn này không còn chờ thanh toán');

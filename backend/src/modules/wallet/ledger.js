@@ -2,7 +2,7 @@ import { runInTransaction } from '../../config/db.js';
 import { Wallet, WalletHold, WalletTransaction } from '../../models/index.js';
 import { ApiError } from '../../utils/ApiError.js';
 
-// Sổ cái và số dư của ví điểm. Đây là NƠI DUY NHẤT đổi số dư: mọi biến động đi kèm đúng một dòng sổ cái,
+// Sổ cái và số dư của ví điểm (CONTRACT 7.10). Đây là NƠI DUY NHẤT đổi số dư: mọi biến động đi kèm đúng một dòng sổ cái,
 // và hai việc đó luôn nằm trong cùng một transaction MongoDB (v1.26): lỗi giữa chừng thì cả hai cùng không xảy ra.
 
 export class InsufficientBalance extends Error {

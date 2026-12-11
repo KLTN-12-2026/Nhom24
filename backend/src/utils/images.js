@@ -5,7 +5,7 @@ import { v4 as uuid } from 'uuid';
 import { env } from '../config/env.js';
 import { ApiError } from './ApiError.js';
 
-/** Ba loại ảnh công khai. `fit` quyết định cách đổi cỡ, `kind` cũng là tên thư mục trong UPLOAD_DIR. */
+/** Ba loại ảnh công khai (CONTRACT 8.14). `fit` quyết định cách đổi cỡ, `kind` cũng là tên thư mục trong UPLOAD_DIR. */
 export const IMAGE_KINDS = {
   logos: { width: 512, height: 512, fit: 'inside', minSide: 64 },
   covers: { width: 1500, height: 500, fit: 'cover', minWidth: 600, minSide: 64 },

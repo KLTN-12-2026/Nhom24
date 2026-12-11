@@ -12,7 +12,7 @@ import { objectIdSchema, paginationFields } from '../../utils/queryHelpers.js';
 const enumOf = (label, values) => z.enum(values, { errorMap: () => ({ message: `${label} không hợp lệ` }) });
 const multi = (label, values) => z.array(enumOf(label, values)).max(10, `Tối đa 10 giá trị cho ${label}`);
 
-// Chỉ nhận các khóa lọc của GET /jobs mà tìm kiếm đã lưu hỗ trợ; khóa lạ bị từ chối
+// Chỉ nhận các khóa lọc của GET /jobs mà tìm kiếm đã lưu hỗ trợ (CONTRACT 6.13); khóa lạ bị từ chối
 export const filtersSchema = z
   .object({
     q: z.string().trim().max(100, 'Từ khóa tối đa 100 ký tự'),

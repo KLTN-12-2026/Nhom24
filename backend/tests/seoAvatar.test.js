@@ -25,7 +25,7 @@ afterEach(() => vi.restoreAllMocks());
 const AVATAR = 'avatars/3f2b8c1e-5d44-4a8e-9b1c-1a2b3c4d5e6f.webp';
 const locs = (xml) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 
-describe('GET /sitemap.xml và /robots.txt (v1.24)', () => {
+describe('GET /sitemap.xml và /robots.txt (CONTRACT 8.10, v1.24)', () => {
   it('sitemap chỉ có trang tĩnh, cẩm nang, công ty đang tuyển và tin còn hạn', async () => {
     const employer = await registerUser('employer');
     const open = await createPublishedJob(employer, { title: 'Tin còn hạn' });
@@ -104,7 +104,7 @@ describe('GET /sitemap.xml và /robots.txt (v1.24)', () => {
   });
 });
 
-describe('Quyền xem ảnh đại diện của ứng viên (v1.24)', () => {
+describe('Quyền xem ảnh đại diện của ứng viên (CONTRACT 8.14, v1.24)', () => {
   async function setup() {
     const employer = await registerUser('employer', 1);
     const other = await registerUser('employer', 2);

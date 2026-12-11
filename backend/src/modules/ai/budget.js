@@ -7,7 +7,7 @@ import { currentUserId } from '../../utils/requestContext.js';
 import { createNotification } from '../notifications/service.js';
 import { nextResetAt, usageDay } from './quota.js';
 
-// Cầu dao ngân sách AI toàn hệ thống, công tắc admin và thống kê.
+// Cầu dao ngân sách AI toàn hệ thống, công tắc admin và thống kê (CONTRACT 7.9, 6.20-6.22).
 // Không bao giờ ghi nội dung CV, hồ sơ hay câu trả lời: chỉ đếm.
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -161,7 +161,7 @@ export async function systemStatus() {
 const addDays = (day, delta) => new Date(Date.parse(`${day}T00:00:00Z`) + delta * DAY_MS).toISOString().slice(0, 10);
 const num = (v) => (Number.isFinite(v) ? v : 0);
 
-/** Số liệu cho trang admin "Theo dõi AI" */
+/** Số liệu cho trang admin "Theo dõi AI" (CONTRACT 8.9) */
 export async function getStats(days = AI_LIMITS.STATS_DEFAULT_DAYS) {
   const today = usageDay();
   const dayList = Array.from({ length: days }, (_, i) => addDays(today, -(days - 1 - i)));

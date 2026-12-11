@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { AUTO_FLAG, AUTO_PUBLISH } from '../../config/constants.js';
 import { foldText } from '../../utils/text.js';
 
-// Bộ kiểm tra tự động trước khi đăng. Hàm thuần: nhận nội dung tin, trả danh sách dấu hiệu.
+// Bộ kiểm tra tự động trước khi đăng (CONTRACT 7.11). Hàm thuần: nhận nội dung tin, trả danh sách dấu hiệu.
 // Heuristic, không phải bảo đảm: chữ được chuẩn hóa để không lách được bằng lỗi chính tả cơ bản
 // (bỏ dấu, viết liền, chen ký tự, lặp chữ, thay số cho chữ, ký tự Unicode giống chữ Latin).
 

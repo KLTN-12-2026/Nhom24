@@ -8,7 +8,7 @@ import { releaseStaleHolds } from './gate.js';
 import { applyEntry, getBalance, transactionDto } from './ledger.js';
 import { expireOrders, orderDto } from './orders.js';
 
-// Ví điểm của người dùng
+// Ví điểm của người dùng (CONTRACT 8.16)
 
 export const pricing = () => getPublicPricing(env.PAYMENT_PROVIDER);
 
@@ -28,7 +28,7 @@ export async function listTransactions(user, { page, limit, type }) {
   return { items: items.map(transactionDto), meta: buildMeta({ page, limit, total }) };
 }
 
-/** Dữ liệu ví cho tệp xuất dữ liệu cá nhân: số dư, giao dịch, đơn nạp; không có khóa chống lặp hay người điều chỉnh */
+/** Dữ liệu ví cho tệp xuất dữ liệu cá nhân (CONTRACT 8.15): số dư, giao dịch, đơn nạp; không có khóa chống lặp hay người điều chỉnh */
 export async function exportWalletData(userId, max) {
   const [balance, transactions, orders] = await Promise.all([
     getBalance(userId),
@@ -39,7 +39,7 @@ export async function exportWalletData(userId, max) {
 }
 
 /**
- * Xóa tài khoản: số dư còn lại bị xóa bằng một dòng `adjust` để sổ cái vẫn khớp, không hoàn tiền.
+ * Xóa tài khoản (CONTRACT 7.10): số dư còn lại bị xóa bằng một dòng `adjust` để sổ cái vẫn khớp, không hoàn tiền.
  * Đơn nạp và sổ cái giữ lại để đối soát (không có thông tin cá nhân); giữ chỗ bị xóa. Chạy lại an toàn.
  */
 export async function closeWallet(userId) {

@@ -6,7 +6,7 @@ mongoose.set('strictQuery', true);
 export class TransactionsUnsupportedError extends Error {
   constructor() {
     super(
-      'MongoDB đang chạy ở chế độ đơn lẻ nên không hỗ trợ transaction, mà ví điểm cần transaction để đổi số dư và ghi sổ cái cùng lúc. ' +
+      'MongoDB đang chạy ở chế độ đơn lẻ nên không hỗ trợ transaction, mà ví điểm cần transaction để đổi số dư và ghi sổ cái cùng lúc (CONTRACT 7.10). ' +
         'Hãy dùng MongoDB Atlas hoặc một replica set (local: chạy mongod với --replSet rs0 rồi rs.initiate(), và thêm ?replicaSet=rs0 vào MONGODB_URI).',
     );
     this.name = 'TransactionsUnsupportedError';

@@ -8,7 +8,7 @@ import { sha256 } from '../../utils/hash.js';
 import { consume, refund as refundFree } from '../ai/quota.js';
 import { InsufficientBalance, applyEntry, getBalance, insufficientPointsError } from './ledger.js';
 
-// Cổng tiêu lượt / điểm cho bốn công cụ AI của ứng viên: giữ chỗ trước khi gọi LLM, chốt chỉ khi có kết quả
+// Cổng tiêu lượt / điểm cho bốn công cụ AI của ứng viên (CONTRACT 7.10): giữ chỗ trước khi gọi LLM, chốt chỉ khi có kết quả
 // do AI viết thật, còn lại hoàn đủ. Dòng giữ chỗ đồng thời là khóa chống lặp khi bấm đúp.
 
 const DAY_MS = 24 * 60 * 60 * 1000;

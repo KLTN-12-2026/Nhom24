@@ -3,7 +3,7 @@ import { WALLET } from '../config/constants.js';
 
 const { ObjectId } = mongoose.Schema.Types;
 
-// Sổ cái chỉ thêm: không có đường nào sửa; model chặn mọi lệnh cập nhật
+// Sổ cái chỉ thêm (CONTRACT 6.24): không có đường nào sửa; model chặn mọi lệnh cập nhật
 const walletTransactionSchema = new mongoose.Schema(
   {
     userId: { type: ObjectId, ref: 'User', required: true },

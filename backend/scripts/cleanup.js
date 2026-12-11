@@ -1,6 +1,6 @@
 /**
  * Dọn dữ liệu hết hạn một lần: node scripts/cleanup.js  (npm run cleanup)
- * Xóa token hết hạn / đã thu hồi lâu, thông báo và lịch sử báo việc cũ, thống kê và hạn mức AI cũ.
+ * Xóa token hết hạn / đã thu hồi lâu, thông báo và lịch sử báo việc cũ, thống kê và hạn mức AI cũ (CONTRACT 6.22).
  * Chỉ in số lượng bản ghi đã xóa, không in nội dung. Chạy lại an toàn.
  */
 import { connectDB, describeConnection, disconnectDB, redactSecrets } from '../src/config/db.js';

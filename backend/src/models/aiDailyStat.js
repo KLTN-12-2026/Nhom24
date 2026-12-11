@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 
 const { Mixed } = mongoose.Schema.Types;
 
-// Thống kê và cầu dao ngân sách AI toàn hệ thống theo ngày giờ Việt Nam
+// Thống kê và cầu dao ngân sách AI toàn hệ thống theo ngày giờ Việt Nam (CONTRACT 6.20, 7.9)
 const aiDailyStatSchema = new mongoose.Schema(
   {
     day: { type: String, required: true, unique: true }, // YYYY-MM-DD

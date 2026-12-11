@@ -42,7 +42,7 @@ export const auth = asyncHandler(async (req, res, next) => {
   const token = extractToken(req);
   if (!token) throw new ApiError('UNAUTHORIZED', 'Thiếu token xác thực');
   req.user = await resolveUser(token);
-  bindUser(req.user.id); // v1.23: lớp gọi LLM biết lượt gọi của ai
+  bindUser(req.user.id); // v1.23: lớp gọi LLM biết lượt gọi của ai (CONTRACT 7.9)
   next();
 });
 

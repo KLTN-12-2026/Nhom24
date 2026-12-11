@@ -14,7 +14,7 @@ import { runWalletMaintenance } from '../wallet/maintenance.js';
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
- * Dọn dữ liệu hết hạn ngay, không chờ vòng quét TTL của MongoDB. Chạy an toàn nhiều lần.
+ * Dọn dữ liệu hết hạn ngay, không chờ vòng quét TTL của MongoDB (CONTRACT 6.22). Chạy an toàn nhiều lần.
  * Trả số bản ghi đã xóa theo từng loại. Chỉ xóa bản ghi, không bao giờ đọc hay in nội dung của chúng.
  */
 export async function runCleanup(now = new Date()) {

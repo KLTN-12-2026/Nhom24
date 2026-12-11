@@ -22,7 +22,7 @@ import { installBudget } from './modules/ai/budget.js';
 
 const app = express();
 
-installBudget(); // v1.23: cầu dao ngân sách AI
+installBudget(); // v1.23: cầu dao ngân sách AI (CONTRACT 7.9)
 // v1.23: sau reverse proxy phải khai báo số lớp proxy tin cậy, nếu không req.ip là IP của proxy
 if (env.TRUST_PROXY > 0) app.set('trust proxy', env.TRUST_PROXY);
 

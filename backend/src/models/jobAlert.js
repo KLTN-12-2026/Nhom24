@@ -29,7 +29,7 @@ const jobAlertSchema = new mongoose.Schema(
 jobAlertSchema.index({ userId: 1, jobId: 1 }, { unique: true });
 jobAlertSchema.index({ status: 1, mode: 1 });
 jobAlertSchema.index({ userId: 1, createdAt: -1 });
-// v1.23: lịch sử báo việc cũ tự xóa
+// v1.23: lịch sử báo việc cũ tự xóa (CONTRACT 6.22)
 jobAlertSchema.index({ createdAt: 1 }, { expireAfterSeconds: PRIVACY.ALERT_TTL_DAYS * 86400 });
 
 export const JobAlert = mongoose.models.JobAlert || mongoose.model('JobAlert', jobAlertSchema);

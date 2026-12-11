@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { env } from '../config/env.js';
 
-// IP và mã thiết bị không bao giờ được lưu hay log ở dạng thô: chỉ dùng bản băm HMAC rút gọn
+// IP và mã thiết bị không bao giờ được lưu hay log ở dạng thô (CONTRACT 7.9): chỉ dùng bản băm HMAC rút gọn
 
 const HASH_LENGTH = 24;
 const DEVICE_ID_PATTERN = /^[A-Za-z0-9_-]{8,64}$/;

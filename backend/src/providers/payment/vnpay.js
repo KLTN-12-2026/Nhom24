@@ -2,7 +2,7 @@ import { env } from '../../config/env.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { buildPayUrl, gatewayIp, readResult, verifySignature, vnpDate } from './vnpayCore.js';
 
-// Cổng VNPAY sandbox. Khóa bí mật chỉ đọc từ env.VNPAY_HASH_SECRET, không bao giờ log hay trả ra ngoài.
+// Cổng VNPAY sandbox (CONTRACT 7.10). Khóa bí mật chỉ đọc từ env.VNPAY_HASH_SECRET, không bao giờ log hay trả ra ngoài.
 
 const returnUrl = () => env.VNPAY_RETURN_URL || `${env.CLIENT_URL.replace(/\/$/, '')}/candidate/wallet/result`;
 

@@ -27,7 +27,7 @@ function benefitItems(job) {
     .filter(Boolean);
 }
 
-// Lý do chờ duyệt dành cho chủ tin: chung chung, không nêu dấu hiệu hay ngưỡng
+// Lý do chờ duyệt dành cho chủ tin: chung chung, không nêu dấu hiệu hay ngưỡng (CONTRACT 7.11)
 const REVIEW_INFO = {
   unverified_company: 'Công ty chưa được xác minh nên tin cần quản trị viên duyệt trước khi hiển thị.',
   under_review: 'Tin đang được quản trị viên xem xét. Bạn sẽ nhận thông báo khi có kết quả.',

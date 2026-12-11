@@ -9,7 +9,7 @@ import { createNotification } from '../notifications/service.js';
 import { InsufficientBalance, applyEntry, getBalance, transactionDto } from './ledger.js';
 import { expireOrders, orderDto } from './orders.js';
 
-// Quản trị ví điểm: đơn nạp, giao dịch, điều chỉnh điểm, báo cáo doanh thu
+// Quản trị ví điểm (CONTRACT 8.16): đơn nạp, giao dịch, điều chỉnh điểm, báo cáo doanh thu
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const TZ = 'Asia/Ho_Chi_Minh';

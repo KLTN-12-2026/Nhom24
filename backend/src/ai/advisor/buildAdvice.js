@@ -64,7 +64,7 @@ function cleanRoadmap(raw, allowed) {
 }
 
 /**
- * CareerAdvice. Điểm, skillGaps, vị trí gợi ý và tin gợi ý do thuật toán tính;
+ * CareerAdvice (CONTRACT 7.3). Điểm, skillGaps, vị trí gợi ý và tin gợi ý do thuật toán tính;
  * LLM chỉ viết summary, strengths, lý do vị trí và learningRoadmap. LLM lỗi hoặc trả rỗng thì dùng bản mẫu
  * (`aiGenerated=false` kèm `notes`), không ném lỗi.
  */
@@ -116,7 +116,7 @@ export async function buildAdvice({ profile, targetRole, targetCategory, marketJ
   const summary = typeof llm?.summary === 'string' ? clip(llm.summary, ADVICE.SUMMARY_MAX_LENGTH) : '';
   const roadmap = cleanRoadmap(llm?.learningRoadmap, allowed);
   const aiGenerated = Boolean(summary && (roadmap.length || !gap.skillGaps.length));
-  // Lý do ngắn cho nhãn "Bản mẫu" ở frontend
+  // Lý do ngắn cho nhãn "Bản mẫu" ở frontend (CONTRACT 7.3)
   const aiFailureReason = aiGenerated ? null : !jobs.length ? 'no_market' : (llmFailure ?? 'invalid_output');
   if (!aiGenerated && jobs.length) {
     notes.push(

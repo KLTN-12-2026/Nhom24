@@ -30,7 +30,7 @@ import { removeLicenseFile } from '../companies/verification.js';
 import { createNotification } from '../notifications/service.js';
 import { closeWallet, exportWalletData } from '../wallet/service.js';
 
-// Xuất dữ liệu cá nhân và xóa tài khoản. Không ghi nội dung CV, thư, tin nhắn vào log:
+// Xuất dữ liệu cá nhân và xóa tài khoản (CONTRACT 8.15). Không ghi nội dung CV, thư, tin nhắn vào log:
 // file này không có console.* nào.
 
 const ACTIVE_APPLICATION = ['submitted', 'viewed', 'shortlisted', 'interview', 'offered'];
@@ -81,7 +81,7 @@ async function candidateData(user) {
   return {
     profile: profile ?? null,
     savedJobs: profile?.savedJobIds ?? [],
-    // employerNote, rating, reviewedAt là dữ liệu nội bộ của nhà tuyển dụng: không xuất (v1.20)
+    // employerNote, rating, reviewedAt là dữ liệu nội bộ của nhà tuyển dụng: không xuất (CONTRACT 9, v1.20)
     applications: applications.map((a) => ({
       id: idOf(a),
       jobId: String(a.jobId),

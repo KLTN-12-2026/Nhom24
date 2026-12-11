@@ -1,11 +1,11 @@
 /**
- * Giao diện module AI. Module này chỉ nhận/trả JSON thuần,
+ * Giao diện module AI (CONTRACT mục 7.4). Module này chỉ nhận/trả JSON thuần,
  * không import Express hay Mongoose.
  *
  * Phần của T5: parseCv, embedTexts (+ normalize skill để T6/T7 dùng chung).
  * Phần của T6: buildProfileText, buildJobText, scoreMatch, rankJobsForProfile, rankProfilesForJob.
  * Phần của T7: buildAdvice (advisor/).
- * v1.21: buildCvReview, buildCoverLetter, buildInterviewSet, buildAnswerFeedback (tools/).
+ * v1.21: buildCvReview, buildCoverLetter, buildInterviewSet, buildAnswerFeedback (tools/, CONTRACT 7.8).
  */
 export { buildProfileText, buildJobText } from './matcher/text.js';
 export { scoreMatch } from './matcher/scoreMatch.js';

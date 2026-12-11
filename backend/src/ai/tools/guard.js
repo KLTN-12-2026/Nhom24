@@ -1,6 +1,6 @@
 import { findSkills } from './vocabulary.js';
 
-// Chống prompt injection và bịa thông tin cho ba công cụ AI của ứng viên.
+// Chống prompt injection và bịa thông tin cho ba công cụ AI của ứng viên (CONTRACT 7.8).
 // Nội dung CV, tin và câu trả lời là dữ liệu: làm sạch, lược bỏ câu giống chỉ dẫn, rồi bọc trong thẻ.
 
 export const REDACTED = '[đã lược bỏ]';

@@ -34,11 +34,12 @@ export async function findProfile(user) {
   return profile;
 }
 
-/** Hồ sơ trả cho chính chủ: kèm số điện thoại (lưu ở tài khoản) và trạng thái xác minh */
+/** Hồ sơ trả cho chính chủ: kèm họ tên, số điện thoại (lưu ở tài khoản) và trạng thái xác minh */
 async function withContact(profile, userId) {
-  const account = await User.findById(userId).select('phone phoneVerified avatarPath');
+  const account = await User.findById(userId).select('fullName phone phoneVerified avatarPath');
   return {
     ...toDto(profile),
+    fullName: account?.fullName ?? null,
     phone: account?.phone ?? null,
     phoneVerified: account?.phoneVerified === true,
     avatarPath: account?.avatarPath ?? null,
@@ -52,7 +53,10 @@ export async function getMe(user) {
 export async function updateMe(user, body) {
   const profile = await findProfile(user);
 
-  const { phone, ...profileFields } = body;
+  const { fullName, phone, ...profileFields } = body;
+  if (fullName && fullName !== user.fullName) {
+    await User.updateOne({ _id: user.id }, { fullName });
+  }
   if (phone && phone !== user.phone) {
     // Đổi số thì phải xác minh OTP lại
     await User.updateOne({ _id: user.id }, { phone, phoneVerified: false, $unset: { phoneVerifiedAt: '' } });

@@ -55,6 +55,8 @@ const languageSchema = z.object({
 
 // Không có cv, profileEmbedding, savedJobIds: key lạ bị zod loại bỏ (mục 8.2)
 export const updateProfileSchema = z.object({
+  // Lưu ở tài khoản (users.fullName); cùng quy tắc với đăng ký, không cho xóa
+  fullName: z.string(required('Họ tên')).trim().min(1, 'Họ tên là bắt buộc').max(100, 'Họ tên tối đa 100 ký tự').optional(),
   headline: str(150),
   about: str(5000),
   location: str(100),

@@ -90,7 +90,7 @@ export const env = {
   ALERTS_DIGEST_HOUR: Math.min(23, Math.max(0, num('ALERTS_DIGEST_HOUR', 8))),
   ALERTS_LOOKBACK_HOURS: Math.max(1, num('ALERTS_LOOKBACK_HOURS', 48)),
 
-  // v1.25: ví điểm và nạp tiền. Khóa bí mật của cổng chỉ đọc từ biến môi trường.
+  // v1.25: ví điểm và nạp tiền (CONTRACT 7.10, 8.16). Khóa bí mật của cổng chỉ đọc từ biến môi trường.
   WALLET_ENABLED: bool('WALLET_ENABLED', true),
   WALLET_VND_PER_POINT: Math.max(1, Math.floor(num('WALLET_VND_PER_POINT', 1000))),
   WALLET_PACKAGES: str('WALLET_PACKAGES', ''), // JSON [{ id, points, bonusPoints }]; trống: gói mặc định

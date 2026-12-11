@@ -3,7 +3,7 @@ import { env } from '../../config/env.js';
 import { AiUsage } from '../../models/index.js';
 import { ApiError } from '../../utils/ApiError.js';
 
-// Hạn mức lượt AI mỗi người mỗi ngày (giờ Việt Nam) cho ba công cụ của ứng viên
+// Hạn mức lượt AI mỗi người mỗi ngày (giờ Việt Nam) cho ba công cụ của ứng viên (CONTRACT 6.19, 7.8)
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;

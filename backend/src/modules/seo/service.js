@@ -3,7 +3,7 @@ import { env } from '../../config/env.js';
 import { Company, Job } from '../../models/index.js';
 import { openJobFilter } from '../jobs/service.js';
 
-// Sơ đồ trang và robots.txt (v1.24). Chỉ liệt kê trang công khai; tin hết hạn / chưa duyệt không có mặt.
+// Sơ đồ trang và robots.txt (CONTRACT 8.10, v1.24). Chỉ liệt kê trang công khai; tin hết hạn / chưa duyệt không có mặt.
 
 export const siteUrl = () => (env.SITE_URL || env.CLIENT_URL).replace(/\/+$/, '');
 
