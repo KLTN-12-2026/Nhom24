@@ -1,7 +1,7 @@
 import { Checkbox } from 'antd';
 import { Link } from 'react-router-dom';
 
-// Nhãn đồng ý Điều khoản và Quyền riêng tư. Liên kết mở tab mới để không mất dữ liệu đang nhập.
+// Nhãn đồng ý Điều khoản và Quyền riêng tư (CONTRACT 8.15). Liên kết mở tab mới để không mất dữ liệu đang nhập.
 export function TermsLabel() {
   return (
     <span>

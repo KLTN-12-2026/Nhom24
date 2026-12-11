@@ -4,7 +4,7 @@ import Chip, { ChipList } from './Chip';
 
 export { AI_USAGE_KEY };
 
-// Lượt AI miễn phí còn lại hôm nay và số dư điểm. Tải lỗi thì không hiện gì để không che chức năng chính.
+// Lượt AI miễn phí còn lại hôm nay và số dư điểm (CONTRACT 8.13, 7.10). Tải lỗi thì không hiện gì để không che chức năng chính.
 export default function AiQuotaTag() {
   const { data } = useAiUsage();
   if (!data) return null;

@@ -1,4 +1,4 @@
-// Quy tắc mật khẩu khớp backend: 8-128 ký tự, có chữ cái và chữ số.
+// Quy tắc mật khẩu khớp backend (CONTRACT 5.2): 8-128 ký tự, có chữ cái và chữ số.
 export const passwordRules = [
   { required: true, message: 'Vui lòng nhập mật khẩu' },
   { min: 8, message: 'Mật khẩu tối thiểu 8 ký tự' },

@@ -1,6 +1,6 @@
 import api, { unwrap } from './axios';
 
-// v1.23: đồng ý điều khoản, xuất dữ liệu, xóa tài khoản
+// v1.23: đồng ý điều khoản, xuất dữ liệu, xóa tài khoản (CONTRACT 8.15)
 export const acceptTerms = () => api.post('/auth/accept-terms').then(unwrap);
 
 /** Trả { blob, filename }: tệp JSON dữ liệu cá nhân */

@@ -1,7 +1,7 @@
 import { useChargeInfo } from '../hooks/useCharge';
 import Chip from './Chip';
 
-// Giá cạnh nút công cụ AI: "Còn 2 lượt miễn phí" hoặc "2 điểm". Chưa tải được thì không hiện gì.
+// Giá cạnh nút công cụ AI: "Còn 2 lượt miễn phí" hoặc "2 điểm" (CONTRACT 11). Chưa tải được thì không hiện gì.
 export default function AiPriceTag({ tool, className = '' }) {
   const info = useChargeInfo(tool);
   if (!info.loaded) return null;

@@ -1,5 +1,5 @@
 // Dữ liệu có cấu trúc (JSON-LD) cho công cụ tìm kiếm. Hàm thuần: không import React hay axios nên backend/tests
-// kiểm thử trực tiếp (v1.24). Địa chỉ gốc `origin` và hạn `now` luôn do nơi gọi truyền vào.
+// kiểm thử trực tiếp (CONTRACT 8.10, v1.24). Địa chỉ gốc `origin` và hạn `now` luôn do nơi gọi truyền vào.
 
 const REMOTE_CITY = 'Làm việc từ xa / Toàn quốc';
 const EMPLOYMENT = {

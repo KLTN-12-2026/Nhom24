@@ -24,7 +24,7 @@ export const palette = {
   warnLine: '#EBD3A8',
 };
 
-// Điểm phù hợp: một màu xanh ngọc, đậm nhạt theo mức (không dùng cầu vồng)
+// Điểm phù hợp: một màu xanh ngọc, đậm nhạt theo mức (CONTRACT 11: thang teal, không dùng cầu vồng)
 export const scoreShade = {
   excellent: '#0F766E',
   good: '#3F9188',

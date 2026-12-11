@@ -11,7 +11,7 @@ function vendorChunk(id) {
   return undefined;
 }
 
-// sitemap.xml và robots.txt do backend sinh. Khi triển khai, reverse proxy phải chuyển hai đường dẫn này
+// sitemap.xml và robots.txt do backend sinh (CONTRACT 8.10). Khi triển khai, reverse proxy phải chuyển hai đường dẫn này
 // về backend; cấu hình dưới đây làm điều đó cho dev (vite) và preview.
 const BACKEND = process.env.BACKEND_URL || 'http://localhost:5000';
 const seoProxy = { '/sitemap.xml': BACKEND, '/robots.txt': BACKEND };

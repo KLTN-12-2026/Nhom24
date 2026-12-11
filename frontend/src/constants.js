@@ -1,4 +1,4 @@
-// Enum dùng chung, đồng bộ với backend/src/config/constants.js
+// Enum dùng chung, đồng bộ với backend/src/config/constants.js (CONTRACT mục 5.3)
 export const ROLES = ['candidate', 'employer', 'admin'];
 export const USER_STATUS = ['active', 'locked'];
 export const JOB_STATUS = ['draft', 'pending', 'published', 'closed', 'rejected'];
@@ -42,7 +42,7 @@ export const EMPLOYER_STATUS_LABEL = {
   submitted: 'Mới', viewed: 'Đang xem', shortlisted: 'Danh sách ngắn',
   interview: 'Hẹn phỏng vấn', offered: 'Đề nghị', hired: 'Đã nhận', rejected: 'Từ chối', withdrawn: 'Ứng viên rút',
 };
-// Sáu cột của dạng xem kéo thả; `shortlisted` nằm chung cột "Đang xem"
+// Sáu cột của dạng xem kéo thả (CONTRACT 5.4); `shortlisted` nằm chung cột "Đang xem"
 export const PIPELINE_COLUMNS = [
   { key: 'submitted', label: 'Mới', statuses: ['submitted'] },
   { key: 'viewed', label: 'Đang xem', statuses: ['viewed', 'shortlisted'] },
@@ -78,7 +78,7 @@ export const JOB_CATEGORY_LABEL = {
   'hr-admin': 'Nhân sự - Hành chính', education: 'Giáo dục', healthcare: 'Y tế', engineering: 'Kỹ thuật',
   logistics: 'Logistics', hospitality: 'Nhà hàng - Khách sạn', other: 'Khác',
 };
-// Nhãn tính ở API: tone dùng cho Chip
+// Nhãn tính ở API (CONTRACT 6.5): tone dùng cho Chip
 export const JOB_LABEL_TEXT = { new: 'Mới', urgent: 'Gấp', hot: 'Hot' };
 export const JOB_LABEL_TONE = { new: 'accent', urgent: 'danger', hot: 'warn' };
 export const POSTED_WITHIN_LABEL = { '24h': '24 giờ qua', '7d': '7 ngày qua', '30d': '30 ngày qua' };
@@ -102,7 +102,7 @@ export const ROLE_HOME = {
   admin: '/admin/dashboard',
 };
 
-// quy mô công ty (không có trong /meta/enums)
+// CONTRACT 6.4: quy mô công ty (không có trong /meta/enums)
 export const COMPANY_SIZE = ['1-10', '11-50', '51-200', '201-500', '500+'];
 export const NOTIFICATION_TYPE_LABEL = {
   application_status: 'Đơn ứng tuyển',
@@ -116,7 +116,7 @@ export const NOTIFICATION_TYPE_LABEL = {
   application_message: 'Tin nhắn',
 };
 
-// Chuyển trạng thái hợp lệ
+// Chuyển trạng thái hợp lệ (CONTRACT 5.4)
 // v1.20: chỉ đi tới, có thể nhảy tới phỏng vấn; offered chỉ sau phỏng vấn
 export const EMPLOYER_APPLICATION_TRANSITIONS = {
   submitted: ['viewed', 'shortlisted', 'interview', 'rejected'],
@@ -190,7 +190,7 @@ export const AI_FAILURE_GROUP_LABEL = {
   invalid_output: 'Kết quả không dùng được',
 };
 
-// v1.25: ví điểm
+// v1.25: ví điểm (CONTRACT 7.10, 8.16)
 export const WALLET_TX_LABEL = { topup: 'Nạp điểm', spend: 'Dùng điểm', refund: 'Hoàn điểm', bonus: 'Điểm thưởng', adjust: 'Điều chỉnh' };
 export const WALLET_ORDER_STATUS_LABEL = { pending: 'Chờ thanh toán', success: 'Thành công', failed: 'Thất bại', expired: 'Hết hạn', cancelled: 'Đã hủy' };
 // Chỉ 4 sắc: trung tính, teal, nâu vàng, đỏ
@@ -203,7 +203,7 @@ export const WALLET_TOOL_LABEL = {
 };
 export const WALLET_SANDBOX_NOTICE = 'Môi trường thử nghiệm, không thu tiền thật';
 
-// v1.27: kiểm duyệt tin và tự đăng cho công ty đã xác minh. Chỉ trang admin dùng các nhãn chi tiết.
+// v1.27: kiểm duyệt tin và tự đăng cho công ty đã xác minh (CONTRACT 7.11). Chỉ trang admin dùng các nhãn chi tiết.
 export const PENDING_REASON = ['unverified_company', 'email_unverified', 'company_flagged', 'auto_publish_off', 'recent_violations', 'content_flags', 'reported'];
 export const PENDING_REASON_LABEL = {
   unverified_company: 'Công ty chưa xác minh',

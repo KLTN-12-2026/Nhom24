@@ -24,7 +24,7 @@ export const uploadCv = (file) => {
   form.append('cv', mime && file.type !== mime ? new File([file], file.name, { type: mime }) : file);
   return api.post('/candidates/me/cv', form, { timeout: 120000 }).then(unwrap);
 };
-// overwrite=true: nút "Dùng kết quả AI"
+// overwrite=true: nút "Dùng kết quả AI" (CONTRACT 8.2)
 export const reparseCv = ({ overwrite = false } = {}) =>
   api.post('/candidates/me/cv/reparse', overwrite ? { overwrite: true } : null, { timeout: 120000 }).then(unwrap);
 export const deleteCv = () => api.delete('/candidates/me/cv').then(unwrap);

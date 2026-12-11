@@ -1,0 +1,221 @@
+/* ---------- xuất CV: trang xem trước và CSS in ---------- */
+.cv-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  margin-bottom: 8px;
+}
+.cv-controls__group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+.cv-controls__checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.cv-controls .ant-segmented {
+  max-width: 100%;
+}
+.cv-hint {
+  margin: 0 0 12px;
+}
+
+.cv-stage {
+  width: 100%;
+  overflow: hidden;
+  padding: 16px 0;
+  background: var(--c-paper-2);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+}
+.cv-stage__page {
+  position: relative;
+  margin: 0 auto;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--c-line-strong);
+}
+.cv-stage__inner {
+  transform-origin: top left;
+}
+.cv-print-root {
+  display: none;
+}
+
+/* ----- trang CV (dùng chung xem trước và in) ----- */
+.cv-sheet {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 297mm;
+  padding: 14mm;
+  background: #fff;
+  color: #1c1917;
+  font-family: var(--font);
+  font-size: 10.5pt;
+  line-height: 1.5;
+  text-align: left;
+}
+.cv-sheet h1,
+.cv-sheet h2,
+.cv-sheet p,
+.cv-sheet ul {
+  margin: 0;
+}
+.cv-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.cv-head__photo {
+  width: 28mm;
+  height: 28mm;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.cv-head__name {
+  font-size: 22pt;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.cv-head__headline {
+  margin-top: 2px;
+  color: #57534e;
+  font-size: 12pt;
+}
+.cv-head__contact {
+  margin-top: 6px;
+  color: #57534e;
+  font-size: 9.5pt;
+}
+.cv-section {
+  margin-top: 16px;
+}
+.cv-section__title {
+  padding-bottom: 3px;
+  margin-bottom: 8px !important;
+  border-bottom: 1px solid #d3ccc0;
+  color: #0b5f58;
+  font-size: 10pt;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  break-after: avoid;
+}
+.cv-item {
+  margin-bottom: 10px;
+  break-inside: avoid;
+}
+.cv-item__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cv-item__when {
+  flex: none;
+  color: #57534e;
+  font-size: 9.5pt;
+}
+.cv-item__sub {
+  color: #57534e;
+}
+.cv-item__text {
+  margin-top: 3px !important;
+  white-space: pre-line;
+}
+.cv-item__tech {
+  margin-top: 3px !important;
+  color: #57534e;
+  font-size: 9.5pt;
+}
+.cv-skills + .cv-skills {
+  margin-top: 6px;
+}
+.cv-skills__label {
+  font-weight: 600;
+}
+.cv-list {
+  padding-left: 18px;
+}
+.cv-list--plain {
+  padding-left: 0;
+  list-style: none;
+}
+.cv-list__meta {
+  color: #57534e;
+}
+.cv-list li {
+  break-inside: avoid;
+  overflow-wrap: anywhere;
+}
+.cv-sheet--classic .cv-head {
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+}
+
+/* mẫu hiện đại: cột bên 62mm */
+.cv-sheet--modern {
+  display: grid;
+  grid-template-columns: 62mm minmax(0, 1fr);
+  padding: 0;
+}
+.cv-sheet--modern .cv-side {
+  min-width: 0;
+  padding: 14mm 7mm;
+  background: #f3f0ea;
+}
+.cv-sheet--modern .cv-main {
+  min-width: 0;
+  padding: 14mm 12mm 14mm 10mm;
+}
+.cv-sheet--modern .cv-side .cv-section:first-child {
+  margin-top: 0;
+}
+.cv-side__photo {
+  display: block;
+  width: 36mm;
+  height: 36mm;
+  margin: 0 auto 8px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.cv-sheet--modern .cv-head__name {
+  font-size: 24pt;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  body > *:not(.cv-print-root) {
+    display: none !important;
+  }
+  .cv-print-root {
+    display: block !important;
+  }
+  /* Lề giấy do @page giữ, nên trang CV bỏ đệm ngoài; nền cột bên của mẫu hiện đại phải được in */
+  .cv-print-root .cv-sheet {
+    min-height: 0;
+    padding: 0;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .cv-print-root .cv-sheet--modern .cv-side {
+    padding: 6mm;
+  }
+  .cv-print-root .cv-sheet--modern .cv-main {
+    padding: 0 0 0 8mm;
+  }
+}

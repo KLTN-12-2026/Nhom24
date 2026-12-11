@@ -1,0 +1,127 @@
+/* ======================================================================
+   v1.16: quên mật khẩu, trang tài khoản, gợi ý độ mạnh mật khẩu. Dùng token --c-* của index.css.
+   ====================================================================== */
+
+/* ---------- gợi ý độ mạnh mật khẩu ---------- */
+.pw-strength {
+  margin: -12px 0 16px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--c-ink-2);
+}
+.pw-strength__bar {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.pw-strength__bar span {
+  flex: 1;
+  height: 4px;
+  background: var(--c-line);
+  border-radius: 2px;
+}
+.pw-strength--bad .pw-strength__bar span.is-on {
+  background: var(--c-danger);
+}
+.pw-strength--mid .pw-strength__bar span.is-on {
+  background: var(--c-warn);
+}
+.pw-strength--good .pw-strength__bar span.is-on {
+  background: var(--c-accent);
+}
+.pw-strength strong {
+  color: var(--c-ink);
+  font-weight: 600;
+}
+
+/* ---------- liên kết cạnh nhãn ô nhập ---------- */
+.auth__label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.auth__aside-link {
+  font-size: 13px;
+}
+
+/* ---------- trang tài khoản ---------- */
+.account {
+  max-width: 720px;
+  margin: 0 auto;
+}
+.account .ant-card {
+  margin-bottom: 16px;
+}
+.account__section-title {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.account__section-sub {
+  margin: 0 0 16px;
+  color: var(--c-ink-2);
+}
+.account__rows {
+  margin: 0;
+}
+.account__row {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: 4px 16px;
+  align-items: baseline;
+  padding: 10px 0;
+  border-top: 1px solid var(--c-line);
+}
+.account__row:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.account__row dt {
+  color: var(--c-ink-2);
+}
+.account__row dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.account__tag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 0 8px;
+  border: 1px solid var(--c-line-strong);
+  border-radius: var(--radius);
+  background: var(--c-paper-2);
+  color: var(--c-ink-2);
+  font-size: 12px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.account__tag--ok {
+  background: var(--c-accent-soft);
+  border-color: var(--c-accent-line);
+  color: var(--c-accent-hover);
+}
+.account__tag--warn {
+  background: var(--c-warn-soft);
+  border-color: var(--c-warn-line);
+  color: var(--c-warn);
+}
+.account__form {
+  max-width: 420px;
+}
+.account__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+@media (max-width: 575px) {
+  .account__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .account__actions .ant-btn {
+    width: 100%;
+  }
+}

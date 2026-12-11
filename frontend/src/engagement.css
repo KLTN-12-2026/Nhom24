@@ -1,0 +1,101 @@
+/* ======================================================================
+   v1.19: theo dõi công ty, tìm kiếm đã lưu, cài đặt thông báo. Dùng token --c-* của index.css.
+   Không đổ bóng, không gradient.
+   ====================================================================== */
+
+/* ---------- hàng nút ở đầu trang công ty ---------- */
+.co-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.co-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* ---------- tìm kiếm đã lưu ---------- */
+.ss-card--off .ss-card__name,
+.ss-card--off .chip-list {
+  opacity: 0.6;
+}
+.ss-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.ss-card__name {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.ss-card__meta {
+  margin: 2px 0 0;
+  color: var(--c-ink-3);
+  font-size: 13px;
+}
+.ss-card__freq {
+  flex: none;
+  width: 190px;
+}
+.ss-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.ss-salary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* ---------- công tắc thông báo ở trang tài khoản ---------- */
+.switch-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.switch-list__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--c-line);
+}
+.switch-list__row:first-child {
+  border-top: 0;
+}
+.switch-list__label {
+  display: block;
+  font-weight: 500;
+}
+.switch-list__hint {
+  display: block;
+  color: var(--c-ink-3);
+  font-size: 13px;
+}
+
+@media (max-width: 575px) {
+  .ss-card__top {
+    flex-direction: column;
+  }
+  .ss-card__freq {
+    width: 100%;
+  }
+  .ss-card__actions .ant-btn {
+    flex: 1 1 auto;
+  }
+  .ss-salary {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

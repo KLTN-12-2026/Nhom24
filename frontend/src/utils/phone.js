@@ -1,5 +1,5 @@
 // Số điện thoại Việt Nam: 10 số, đầu 03/05/07/08/09; chấp nhận +84, 84, khoảng trắng, dấu chấm, gạch.
-// Đồng bộ với backend/src/utils/phone.js (v1.14).
+// Đồng bộ với backend/src/utils/phone.js (CONTRACT 14.x, v1.14).
 export function normalizePhone(input) {
   if (input === undefined || input === null) return null;
   let digits = String(input).trim().replace(/[\s.\-()]/g, '');
