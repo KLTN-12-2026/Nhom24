@@ -7,6 +7,7 @@ const DEFAULT_LIMITS = {
   maxLogoSizeMb: 2,
   maxLicenseSizeMb: 5,
   requirePhoneOtp: false,
+  phoneVerifyProvider: 'otp',
   applicationsPerDay: 30,
   unverifiedJobSubmissionsPerDay: 3,
 };
