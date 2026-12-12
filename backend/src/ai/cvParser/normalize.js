@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { EDUCATION, JOB_CATEGORY, LEVEL, SKILL_LEVEL, SKILL_TYPE } from '../../config/constants.js';
+import { normalizePhone } from '../../utils/phone.js';
 
 const readData = (name) => JSON.parse(fs.readFileSync(new URL(`../data/${name}`, import.meta.url), 'utf8'));
 
@@ -138,6 +139,22 @@ function toYearMonth(v) {
   if (month < 1 || month > 12 || yr < 1950 || yr > 2100) return null;
   return `${yr}-${String(month).padStart(2, '0')}`;
 }
+/** "2001-03-15", "15/03/2001", "15-3-2001" -> "YYYY-MM-DD"; thiếu ngày/tháng, ngày không có thật hoặc ở tương lai thì null */
+function toBirthDate(v, now) {
+  const s = str(v, 30);
+  if (!s) return null;
+  let m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
+  let parts;
+  if (m) parts = [m[1], m[2], m[3]];
+  else if ((m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/))) parts = [m[3], m[2], m[1]];
+  else return null;
+  const [y, mo, d] = parts.map(Number);
+  const date = new Date(Date.UTC(y, mo - 1, d));
+  // Date tự cuộn 31/02 sang tháng 3 nên phải so lại
+  if (y < 1900 || date.getUTCMonth() !== mo - 1 || date.getUTCDate() !== d || date > now) return null;
+  return date.toISOString().slice(0, 10);
+}
+
 const monthIndex = (ym) => {
   const [y, m] = ym.split('-').map(Number);
   return y * 12 + (m - 1);
@@ -202,6 +219,8 @@ export function normalizeCvParsed(raw, { now = new Date() } = {}) {
   }
   let phone = str(src.phone, 30);
   if (phone && phone.replace(/\D/g, '').length < 8) phone = null;
+  // Số Việt Nam về dạng 0xxxxxxxxx; số khác giữ nguyên để người dùng tự xem
+  if (phone) phone = normalizePhone(phone) ?? phone;
 
   const languages = arr(src.languages)
     .filter((l) => l && str(l.name))
@@ -277,6 +296,7 @@ export function normalizeCvParsed(raw, { now = new Date() } = {}) {
     fullName: str(src.fullName, 120),
     email,
     phone,
+    dateOfBirth: toBirthDate(src.dateOfBirth, now),
     location: str(src.location, 120),
     summary: str(src.summary, 1500),
     skills,

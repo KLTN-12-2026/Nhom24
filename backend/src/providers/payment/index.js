@@ -1,15 +1,16 @@
 import { env } from '../../config/env.js';
 import { ApiError } from '../../utils/ApiError.js';
+import { bankProvider } from './bank.js';
 import { mockProvider } from './mock.js';
 import { vnpayProvider } from './vnpay.js';
 
 /**
  * Lớp điều hợp thanh toán (giống providers/mail và providers/sms). Một provider là:
  *   { name, createPayment({ order, ipAddr }) -> { payUrl }, verifyCallback(params) -> { valid, txnRef, amountVnd, success, gatewayTxnId, responseCode } }
- * Chọn bằng PAYMENT_PROVIDER: `mock` (mặc định, từ chối ở production) | `vnpay` (sandbox).
+ * Chọn bằng PAYMENT_PROVIDER: `mock` (mặc định, từ chối ở production) | `vnpay` (sandbox) | `bank` (QR chuyển khoản).
  * registerPaymentProvider(name, provider) để thêm cổng khác.
  */
-const providers = { mock: mockProvider, vnpay: vnpayProvider };
+const providers = { mock: mockProvider, vnpay: vnpayProvider, bank: bankProvider };
 
 export const registerPaymentProvider = (name, provider) => {
   providers[name] = { name, ...provider };

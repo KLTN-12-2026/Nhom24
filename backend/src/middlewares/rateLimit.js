@@ -25,7 +25,7 @@ export const createLimiter = ({ windowMs, limit, message, key, skip }) =>
 
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
-// v1.23: khóa đếm theo IP luôn là bản băm, không giữ IP thô trong bộ nhớ
+// v1.23: khóa đếm theo IP luôn là bản băm, không giữ IP thô trong bộ nhớ (CONTRACT 7.9)
 const ipKey = (req) => hashIp(req.ip);
 const userKey = (req) => `u:${req.user?.id ?? hashIp(req.ip)}`;
 const emailKey = (req) => `e:${String(req.body?.email ?? '').trim().toLowerCase() || hashIp(req.ip)}`;
@@ -93,6 +93,14 @@ export const resendAccountLimiter = createLimiter({
   limit: 10,
   key: userKey,
   message: 'Bạn gửi yêu cầu quá nhiều lần, vui lòng thử lại sau',
+});
+
+/** Xin gửi SMS xác minh bằng Firebase (mỗi SMS tốn tiền): 6 lần / giờ / IP, ngoài giới hạn theo tài khoản trong verification.js */
+export const phoneSmsIpLimiter = createLimiter({
+  windowMs: HOUR,
+  limit: 6,
+  key: ipKey,
+  message: 'Bạn xin gửi mã quá nhiều lần, vui lòng thử lại sau',
 });
 
 /** Xác minh bằng mã / token: chặn dò (30 lần / 15 phút / IP) */
@@ -163,7 +171,7 @@ export const registerDeviceLimiter = createLimiter({
   message: 'Thiết bị này đăng ký quá nhiều lần, vui lòng thử lại sau',
 });
 
-/** Nhóm /ai và upload CV (v1.23): bùng nổ theo phút / người, theo thiết bị, theo IP, rồi theo giờ / người. Đặt sau `auth`. */
+/** Nhóm /ai và upload CV (v1.23, CONTRACT 7.9): bùng nổ theo phút / người, theo thiết bị, theo IP, rồi theo giờ / người. Đặt sau `auth`. */
 export const aiBurstLimiter = createLimiter({
   windowMs: MINUTE,
   limit: () => env.AI_BURST_PER_MINUTE,
