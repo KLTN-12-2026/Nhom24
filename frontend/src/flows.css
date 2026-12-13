@@ -1,0 +1,382 @@
+/* ======================================================================
+   T14: luồng nhà tuyển dụng và ứng viên (form tin, xem trước, timeline đơn, tổng quan).
+   Chỉ dùng token --c-*; viền 1px, không bóng, không gradient.
+   ====================================================================== */
+
+/* ---------- hộp thoại ứng tuyển ---------- */
+.apply-dialog__section + .apply-dialog__section {
+  margin-top: 18px;
+}
+.cv-choice__item {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 12px 14px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line-strong);
+  border-radius: var(--radius);
+}
+.cv-choice__item--on {
+  background: var(--c-accent-soft);
+  border-color: var(--c-accent);
+}
+.cv-choice__dot {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  border: 1px solid var(--c-accent);
+  border-radius: 50%;
+  background: var(--c-surface);
+  position: relative;
+}
+.cv-choice__dot::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--c-accent);
+}
+.cv-choice__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.cv-choice__body strong {
+  overflow-wrap: anywhere;
+}
+.cv-choice__meta {
+  color: var(--c-ink-3);
+  font-size: 13px;
+}
+.cv-choice__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin-top: 4px;
+  font-size: 13px;
+}
+.cv-choice__links .ant-btn-link {
+  padding: 0;
+  height: auto;
+}
+
+/* ---------- timeline trạng thái đơn ---------- */
+.timeline {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin: 14px 0 4px;
+  padding: 0;
+  list-style: none;
+}
+.timeline__step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding-top: 20px;
+  min-width: 0;
+}
+.timeline__step::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--c-line-strong);
+}
+.timeline__step--done::before {
+  background: var(--c-accent);
+}
+.timeline__step--current::before {
+  right: 100%;
+}
+.timeline__dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--c-line-strong);
+  border-radius: 50%;
+  background: var(--c-surface);
+}
+.timeline__step--done .timeline__dot {
+  background: var(--c-accent);
+  border-color: var(--c-accent);
+}
+.timeline__step--current .timeline__dot {
+  background: var(--c-surface);
+  border: 3px solid var(--c-accent);
+  width: 13px;
+  height: 13px;
+  top: -1px;
+}
+.timeline__step--end::before {
+  right: 100%;
+}
+.timeline__step--rejected .timeline__dot {
+  background: var(--c-danger);
+  border-color: var(--c-danger);
+}
+.timeline__step--withdrawn .timeline__dot {
+  background: var(--c-ink-3);
+  border-color: var(--c-ink-3);
+}
+.timeline__name {
+  padding-right: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--c-ink-3);
+}
+.timeline__step--done .timeline__name,
+.timeline__step--current .timeline__name {
+  color: var(--c-ink);
+}
+.timeline__step--rejected .timeline__name {
+  color: var(--c-danger);
+}
+.timeline__time {
+  padding-right: 6px;
+  font-size: 12px;
+  color: var(--c-ink-3);
+  line-height: 1.35;
+}
+@media (max-width: 767px) {
+  .timeline {
+    grid-auto-flow: row;
+    margin-top: 8px;
+  }
+  .timeline__step {
+    padding: 0 0 12px 24px;
+  }
+  .timeline__step:last-child {
+    padding-bottom: 0;
+  }
+  .timeline__step::before,
+  .timeline__step--current::before {
+    top: 14px;
+    bottom: -2px;
+    left: 5px;
+    right: auto;
+    width: 1px;
+    height: auto;
+  }
+  .timeline__step:last-child::before,
+  .timeline__step--end::before {
+    display: none;
+  }
+  .timeline__dot {
+    top: 3px;
+  }
+  .timeline__step--current .timeline__dot {
+    top: 2px;
+    left: -1px;
+  }
+}
+
+/* ---------- phễu đơn theo trạng thái ---------- */
+.funnel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.funnel__row {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+}
+a.funnel__row:hover .funnel__name {
+  color: var(--c-accent);
+}
+.funnel__name {
+  font-size: 13.5px;
+  color: var(--c-ink-2);
+}
+.funnel__track {
+  height: 18px;
+  background: var(--c-paper-2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.funnel__fill {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  background: var(--c-accent);
+  border-radius: 3px;
+}
+.funnel__fill--end {
+  background: var(--c-line-strong);
+}
+.funnel__num {
+  text-align: right;
+  font-weight: 600;
+}
+.funnel__sep {
+  margin: 2px 0;
+  border-top: 1px dashed var(--c-line-strong);
+}
+@media (max-width: 575px) {
+  .funnel__row {
+    grid-template-columns: 96px minmax(0, 1fr) 36px;
+    gap: 8px;
+  }
+}
+
+/* ---------- danh sách gọn (tin sắp hết hạn, đơn mới) ---------- */
+.mini-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mini-list > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 20px;
+  border-bottom: 1px solid var(--c-line);
+}
+.mini-list > li:last-child {
+  border-bottom: 0;
+}
+.mini-list__main {
+  min-width: 0;
+}
+.mini-list__main a,
+.mini-list__main > span:first-child {
+  display: block;
+  font-weight: 600;
+  color: var(--c-ink);
+  overflow-wrap: anywhere;
+}
+.mini-list__main a:hover {
+  color: var(--c-accent);
+}
+.mini-list__side {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: right;
+  font-size: 13px;
+  color: var(--c-ink-3);
+}
+@media (max-width: 575px) {
+  .mini-list > li {
+    padding: 11px 16px;
+  }
+}
+
+/* ---------- tổng quan ứng viên ---------- */
+.completeness {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+}
+.completeness__score {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+}
+.completeness__score small {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--c-ink-3);
+}
+.checklist {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 6px 20px;
+}
+.checklist li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--c-ink-3);
+}
+.checklist li::before {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--c-line-strong);
+  border-radius: 50%;
+}
+.checklist li.is-done {
+  color: var(--c-ink);
+}
+.checklist li.is-done::before {
+  background: var(--c-accent);
+  border-color: var(--c-accent);
+}
+@media (max-width: 575px) {
+  .completeness {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
+/* ---------- đơn ứng tuyển: bộ lọc + thẻ có timeline ---------- */
+.filter-seg {
+  margin-bottom: 16px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+.app-item__timeline {
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--c-line);
+}
+
+/* ---------- form tin tuyển dụng ---------- */
+.benefit-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.benefit-row .ant-form-item {
+  margin-bottom: 0;
+}
+.preview-frame {
+  padding: 20px;
+  background: var(--c-paper);
+  border: 1px dashed var(--c-line-strong);
+  border-radius: var(--radius);
+}
+.preview-frame .job-page,
+.preview-frame .company-preview {
+  pointer-events: none;
+}
+@media (max-width: 575px) {
+  .preview-frame {
+    padding: 12px;
+  }
+}
+
+/* ---------- bảng tin của tôi ---------- */
+.job-row-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.notice-warn {
+  justify-content: flex-start;
+}

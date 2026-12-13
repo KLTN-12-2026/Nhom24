@@ -1,6 +1,6 @@
 import api, { unwrap } from './axios';
 
-// Công cụ AI cho ứng viên. Tạo mới có thể mất vài chục giây khi AI thật xử lý.
+// Công cụ AI cho ứng viên (CONTRACT 8.13). Tạo mới có thể mất vài chục giây khi AI thật xử lý.
 const SLOW = { timeout: 120000 };
 
 export const getAiUsage = () => api.get('/ai/usage').then(unwrap);

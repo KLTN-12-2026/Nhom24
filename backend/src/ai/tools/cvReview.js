@@ -59,7 +59,7 @@ export function templateSuggestions(check, job) {
 }
 
 /**
- * CvReview. Điểm, kỹ năng thiếu, từ khóa, mục và độ dài do thuật toán tính; LLM chỉ viết 3 đến 5 gợi ý
+ * CvReview (CONTRACT 7.8). Điểm, kỹ năng thiếu, từ khóa, mục và độ dài do thuật toán tính; LLM chỉ viết 3 đến 5 gợi ý
  * trỏ vào đoạn CV có thật. LLM lỗi hoặc trả sai thì dùng gợi ý mẫu (`aiGenerated=false`), không ném lỗi.
  * `gate` xem runLlm: có thể ném RATE_LIMITED khi hết lượt.
  */

@@ -1,0 +1,170 @@
+/* ======================================================================
+   v1.25: ví điểm (trang ứng viên, trang kết quả, trang giả lập thanh toán, trang admin).
+   Hệ thiết kế T12: chỉ token --c-*, viền 1px, không bóng đổ, không gradient, không emoji.
+   ====================================================================== */
+
+/* ---------- giá cạnh nút công cụ AI ---------- */
+.ai-action {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+
+/* ---------- số dư trong menu tài khoản ---------- */
+.wallet-balance {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 8px 10px;
+  color: var(--c-ink);
+  background: var(--c-accent-soft);
+  border: 1px solid var(--c-accent-line);
+  border-radius: var(--radius-sm);
+}
+.wallet-balance:hover {
+  color: var(--c-accent-hover);
+  border-color: var(--c-accent);
+}
+.wallet-balance__label {
+  font-size: 13px;
+  color: var(--c-ink-2);
+}
+.account-pop .wallet-balance {
+  margin: 8px 12px;
+}
+
+/* ---------- trang ví ---------- */
+.wallet-balance-big {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.wallet-balance-big strong {
+  font-size: 40px;
+  line-height: 1.1;
+  color: var(--c-accent);
+}
+.wallet-balance-big span {
+  font-size: 16px;
+  color: var(--c-ink-2);
+}
+.wallet-prices {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.wallet-prices li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--c-line);
+}
+.wallet-prices li:last-child {
+  border-bottom: 0;
+}
+
+.wallet-packages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+.wallet-package {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line-strong);
+  border-radius: var(--radius);
+}
+.wallet-package__points {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--c-ink);
+}
+.wallet-package__nobonus {
+  font-size: 13px;
+  line-height: 22px;
+}
+.wallet-package__price {
+  margin-bottom: 4px;
+  color: var(--c-ink-2);
+}
+.wallet-policy {
+  margin: 16px 0 0;
+}
+
+.wallet-points--in {
+  color: var(--c-accent);
+}
+.wallet-points--out {
+  color: var(--c-ink);
+}
+
+/* ---------- kết quả và trang giả lập thanh toán ---------- */
+.wallet-result {
+  max-width: 640px;
+}
+.wallet-result--ok {
+  border-color: var(--c-accent-line);
+  background: var(--c-accent-soft);
+}
+.wallet-result--warn {
+  border-color: var(--c-warn-line);
+  background: var(--c-warn-soft);
+}
+.wallet-result--danger {
+  border-color: var(--c-danger-line);
+  background: var(--c-danger-soft);
+}
+.wallet-result__title {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 700;
+}
+.wallet-result__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px 20px;
+  margin: 16px 0;
+}
+.wallet-result__facts dt {
+  font-size: 13px;
+  color: var(--c-ink-3);
+}
+.wallet-result__facts dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+}
+.wallet-result__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wallet-mockpay {
+  max-width: 640px;
+}
+
+/* ---------- admin ---------- */
+.wallet-adjust {
+  max-width: 560px;
+}
+.wallet-adjust__balance {
+  margin: -4px 0 16px;
+  color: var(--c-ink-2);
+}
+
+@media (max-width: 480px) {
+  .wallet-balance-big strong {
+    font-size: 32px;
+  }
+  .wallet-packages {
+    grid-template-columns: 1fr 1fr;
+  }
+}

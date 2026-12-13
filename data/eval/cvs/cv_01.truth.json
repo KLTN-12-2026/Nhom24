@@ -1,0 +1,15 @@
+{
+  "fullName": "Nguyễn Minh Anh",
+  "highestEducation": "bachelor",
+  "primaryField": "it-software",
+  "seniority": "fresher",
+  "totalYearsExperience": 0.5,
+  "skills": [
+    "JavaScript",
+    "React",
+    "HTML",
+    "CSS",
+    "Git",
+    "Figma"
+  ]
+}

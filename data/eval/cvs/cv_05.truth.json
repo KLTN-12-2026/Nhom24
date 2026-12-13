@@ -1,0 +1,17 @@
+{
+  "fullName": "Pham Quoc Khanh",
+  "highestEducation": "master",
+  "primaryField": "it-data-ai",
+  "seniority": "senior",
+  "totalYearsExperience": 7,
+  "skills": [
+    "Python",
+    "SQL",
+    "Machine Learning",
+    "PyTorch",
+    "Spark",
+    "Airflow",
+    "Docker",
+    "AWS"
+  ]
+}

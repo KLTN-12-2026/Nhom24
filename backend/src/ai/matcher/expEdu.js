@@ -14,7 +14,7 @@ function candidateEducation(profile) {
   return best;
 }
 
-/** expEdu trong [0,1]: 0.7 · kinh nghiệm + 0.3 · học vấn (đủ bậc 1, thấp hơn 1 bậc 0.5, còn lại 0) */
+/** expEdu trong [0,1] (CONTRACT 7.2): 0.7 · kinh nghiệm + 0.3 · học vấn (đủ bậc 1, thấp hơn 1 bậc 0.5, còn lại 0) */
 export function computeExpEdu({ profile, job }) {
   const candidateYears = toYears(profile?.totalYearsExperience);
   const requiredYears = toYears(job?.minYearsExperience);

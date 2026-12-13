@@ -5,7 +5,7 @@ import { getAiUsage } from '../api/aiTools';
 
 export const AI_USAGE_KEY = ['ai', 'usage'];
 
-/** Lượt miễn phí còn lại, số dư điểm và giá điểm từng công cụ. Tải lỗi thì trả undefined để không che chức năng chính. */
+/** Lượt miễn phí còn lại, số dư điểm và giá điểm từng công cụ (CONTRACT 8.13, 7.10). Tải lỗi thì trả undefined để không che chức năng chính. */
 export const useAiUsage = ({ enabled = true } = {}) => useQuery({ queryKey: AI_USAGE_KEY, queryFn: getAiUsage, retry: false, staleTime: 15000, enabled });
 
 /** Giá của một lượt dùng công cụ: miễn phí (còn lượt) hay trừ điểm, và ví có đủ không */

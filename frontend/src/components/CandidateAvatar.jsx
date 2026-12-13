@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { mediaUrl } from '../api/media';
 import { TONES, hash, initial } from './CompanyLogo';
 
-// Ảnh đại diện ứng viên, CHỈ dùng cho nhà tuyển dụng ở đơn ứng tuyển vào tin của họ (v1.24).
+// Ảnh đại diện ứng viên, CHỈ dùng cho nhà tuyển dụng ở đơn ứng tuyển vào tin của họ (CONTRACT 8.14, v1.24).
 // Kích thước cố định để ảnh tải trễ không làm nhảy bố cục; không có ảnh hoặc ảnh lỗi thì dùng chữ cái đầu của tên.
 // Ảnh chỉ để nhận diện nên alt rỗng (tên ứng viên luôn nằm ngay cạnh bằng chữ).
 export default function CandidateAvatar({ candidate, size = 40 }) {

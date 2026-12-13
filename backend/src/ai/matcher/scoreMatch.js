@@ -65,7 +65,7 @@ export function computeMatch({ profile, job, profileEmbedding, jobEmbedding }) {
 }
 
 /**
- * MatchResult. Điểm do thuật toán tính; LLM chỉ viết `explanation`
+ * MatchResult (CONTRACT 7.2/7.4). Điểm do thuật toán tính; LLM chỉ viết `explanation`
  * khi withExplanation=true, lỗi LLM thì dùng câu mẫu và vẫn trả kết quả.
  * `notes` (mảng chuỗi) là trường bổ sung ghi các trường hợp biên như thiếu embedding.
  */

@@ -1,0 +1,19 @@
+PHAM QUOC KHANH - SENIOR DATA / ML ENGINEER
+khanh.pham@example.com | +84 904 999 000 | Da Nang
+
+PROFILE
+Senior engineer with 7 years in data engineering and machine learning, from ETL pipelines to production ML services.
+
+WORK HISTORY
+Senior ML Engineer, DataWorks (06/2022 - Present)
+- Trained and deployed ranking models with Python and PyTorch; served on AWS.
+- Orchestrated pipelines with Airflow and Spark; packaged with Docker.
+Data Engineer, Analytica (09/2019 - 05/2022)
+- Built ETL pipelines in Python and SQL feeding a data warehouse.
+
+EDUCATION
+M.Sc. in Data Science, Hanoi University of Science and Technology (2017 - 2019)
+B.Sc. in Computer Science, HUST (2013 - 2017)
+
+TECHNICAL SKILLS
+Python, SQL, Machine Learning, PyTorch, Spark, Airflow, Docker, AWS

@@ -107,7 +107,7 @@ export function templateQuestions(job) {
 const typeCounts = (qs) => Object.fromEntries(AI_TOOLS.INTERVIEW_TYPES.map((t) => [t, qs.filter((q) => q.type === t).length]));
 
 /**
- * InterviewSet: 8 đến 10 câu kỹ thuật, hành vi, tình huống. LLM lỗi hoặc trả thiếu thì dùng bộ mẫu.
+ * InterviewSet (CONTRACT 7.8): 8 đến 10 câu kỹ thuật, hành vi, tình huống. LLM lỗi hoặc trả thiếu thì dùng bộ mẫu.
  */
 export async function buildInterviewSet({ profile, job, companyName, gate }) {
   const notes = [];
@@ -230,7 +230,7 @@ const cleanList = (raw, ctx) =>
     .slice(0, 3);
 
 /**
- * PracticeResult. Điểm bị chặn trên theo độ dài câu trả lời. Câu trả lời chỉ còn chỉ dẫn sau khi lược bỏ
+ * PracticeResult (CONTRACT 7.8). Điểm bị chặn trên theo độ dài câu trả lời. Câu trả lời chỉ còn chỉ dẫn sau khi lược bỏ
  * nhận bản mẫu điểm 1 và không gọi LLM (`llmAttempted=false`, không tốn lượt).
  */
 export async function buildAnswerFeedback({ job, question, answer, gate }) {
