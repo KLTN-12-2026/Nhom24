@@ -12,7 +12,7 @@ export const listUsers = asyncHandler(async (req, res) => {
 });
 
 export const setUserStatus = asyncHandler(async (req, res) =>
-  sendSuccess(res, await service.setUserStatus(req.user, req.params.id, req.body.status)),
+  sendSuccess(res, await service.setUserStatus(req.user, req.params.id, req.body)),
 );
 
 export const listJobs = asyncHandler(async (req, res) => {

@@ -111,7 +111,7 @@ export async function respond(user, id, { response, proposedAt, note }) {
     title: confirmed ? 'Ứng viên đã xác nhận lịch phỏng vấn' : 'Ứng viên đề nghị đổi giờ phỏng vấn',
     message: confirmed
       ? `${user.fullName} xác nhận tham dự phỏng vấn vị trí "${job.title}" lúc ${formatVnDateTime(current.scheduledAt)}.`
-      : `${user.fullName} đề nghị đổi giờ phỏng vấn vị trí "${job.title}" sang ${formatVnDateTime(proposedAt)}. Hãy đặt lại lịch trong hồ sơ.`,
+      : `${user.fullName} đề nghị đổi giờ phỏng vấn vị trí "${job.title}" sang ${formatVnDateTime(proposedAt)}. Hãy đặt lại lịch trong đơn ứng tuyển.`,
     link: `/employer/applications/${id}`,
     meta: { applicationId: id, jobId: String(job._id), confirmation: updated.interview.confirmation },
   });

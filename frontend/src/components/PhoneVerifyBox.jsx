@@ -1,19 +1,28 @@
 import { Alert, App, Button, Input } from 'antd';
-import { useEffect, useState } from 'react';
-import { sendPhoneOtp, setPhone, verifyPhoneOtp } from '../api/auth';
+import { useEffect, useRef, useState } from 'react';
+import { sendPhoneOtp, setPhone, startFirebasePhone, verifyFirebasePhone, verifyPhoneOtp } from '../api/auth';
 import { getErrorMessage } from '../api/axios';
 import { useAuth } from '../context/AuthContext';
+import useEnums from '../hooks/useEnums';
+import { getFirebaseAuth } from '../lib/firebase';
+import { firebaseErrorMessage } from '../utils/firebasePhoneErrors';
 import { PHONE_ERROR, normalizePhone } from '../utils/phone';
 
 const RESEND_SECONDS = 60;
 
 /**
+ * Hai chế độ (backend báo qua limits.phoneVerifyProvider): `otp` (backend gửi mã) và `firebase` (Firebase Phone Auth:
+ * reCAPTCHA vô hình → Firebase gửi SMS → nhập mã → gửi ID token cho backend kiểm tra).
  * Luồng OTP: nhập số (nếu chưa có) → gửi mã 6 số → nhập mã. Mã có hiệu lực 5 phút, tối đa 5 lần thử.
  * `onVerified` được gọi sau khi backend xác nhận và AuthContext đã cập nhật phoneVerified.
  */
 export default function PhoneVerifyBox({ onVerified }) {
   const { user, refreshUser } = useAuth();
   const { message } = App.useApp();
+  const { limits } = useEnums();
+  const firebaseMode = limits.phoneVerifyProvider === 'firebase';
+  const confirmation = useRef(null); // kết quả signInWithPhoneNumber, giữ để xác nhận mã
+  const recaptcha = useRef(null);
   const [phone, setPhoneValue] = useState(user?.phone || '');
   const [phoneError, setPhoneError] = useState(null);
   const [sent, setSent] = useState(false);
@@ -28,6 +37,54 @@ export default function PhoneVerifyBox({ onVerified }) {
     return () => clearTimeout(t);
   }, [wait]);
 
+  useEffect(() => () => recaptcha.current?.clear?.(), []);
+
+  const sendFirebase = async (normalized) => {
+    let quota = null;
+    try {
+      if (normalized !== user?.phone) await setPhone(normalized);
+      quota = await startFirebasePhone(); // xin phép: backend đếm hạn mức trước mỗi SMS
+      if (quota.alreadyVerified) {
+        await refreshUser();
+        onVerified?.();
+        return;
+      }
+    } catch (err) {
+      setError(getErrorMessage(err, 'Không gửi được mã xác minh'));
+      return;
+    }
+    setWait(quota.resendAfterSeconds || RESEND_SECONDS); // hạn mức đã bị tính, đếm ngược kể cả khi Firebase báo lỗi
+    try {
+      const [{ RecaptchaVerifier, signInWithPhoneNumber }, auth] = await Promise.all([import('firebase/auth'), getFirebaseAuth()]);
+      recaptcha.current?.clear?.();
+      recaptcha.current = new RecaptchaVerifier(auth, 'phone-verify-recaptcha', { size: 'invisible' });
+      confirmation.current = await signInWithPhoneNumber(auth, `+84${normalized.slice(1)}`, recaptcha.current);
+      setSent(true);
+      setCode('');
+      message.success(`Đã gửi mã tới ${normalized}`);
+    } catch (err) {
+      confirmation.current = null;
+      recaptcha.current?.clear?.();
+      recaptcha.current = null;
+      setError(firebaseErrorMessage(err, 'send')); // không báo "Đã gửi mã" khi gửi lỗi
+    }
+  };
+
+  const verifyFirebase = async () => {
+    let idToken;
+    try {
+      if (!confirmation.current) throw Object.assign(new Error('no-confirmation'), { code: 'auth/session-expired' });
+      const credential = await confirmation.current.confirm(code.trim());
+      idToken = await credential.user.getIdToken();
+      getFirebaseAuth().signOut().catch(() => {}); // chỉ dùng Firebase để chứng minh số, không giữ phiên
+    } catch (err) {
+      setError(firebaseErrorMessage(err, 'confirm'));
+      return false;
+    }
+    await verifyFirebasePhone(idToken);
+    return true;
+  };
+
   const send = async () => {
     setError(null);
     setPhoneError(null);
@@ -37,6 +94,11 @@ export default function PhoneVerifyBox({ onVerified }) {
       return;
     }
     setBusy(true);
+    if (firebaseMode) {
+      await sendFirebase(normalized);
+      setBusy(false);
+      return;
+    }
     try {
       if (normalized !== user?.phone) await setPhone(normalized);
       await sendPhoneOtp();
@@ -56,7 +118,11 @@ export default function PhoneVerifyBox({ onVerified }) {
     setError(null);
     setBusy(true);
     try {
-      await verifyPhoneOtp(code.trim());
+      if (firebaseMode) {
+        if (!(await verifyFirebase())) return;
+      } else {
+        await verifyPhoneOtp(code.trim());
+      }
       await refreshUser();
       message.success('Đã xác minh số điện thoại');
       onVerified?.();
@@ -72,6 +138,7 @@ export default function PhoneVerifyBox({ onVerified }) {
       <label className="otp-box__label" htmlFor="otp-phone">
         Số điện thoại
       </label>
+      <div id="phone-verify-recaptcha" />
       <div className="otp-box__row">
         <Input
           id="otp-phone"
@@ -110,7 +177,7 @@ export default function PhoneVerifyBox({ onVerified }) {
             </Button>
           </div>
           <p className="form-note" style={{ margin: '6px 0 0' }}>
-            Mã có hiệu lực 5 phút, bạn được thử tối đa 5 lần.
+            {firebaseMode ? 'Mã gồm 6 số gửi qua SMS. Nếu quá lâu chưa nhận được, hãy chờ hết đếm ngược rồi gửi lại.' : 'Mã có hiệu lực 5 phút, bạn được thử tối đa 5 lần.'}
           </p>
         </>
       )}

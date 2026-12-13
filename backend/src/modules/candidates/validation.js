@@ -53,6 +53,17 @@ const languageSchema = z.object({
   level: str(60),
 });
 
+// Ngày sinh: không ở tương lai, tuổi 15 đến 80. So theo ngày ở Việt Nam (UTC+7), chuỗi YYYY-MM-DD so sánh được trực tiếp
+const dateOfBirth = z.coerce.date({ errorMap: () => ({ message: 'Ngày sinh không hợp lệ' }) }).superRefine((value, ctx) => {
+  const date = value.toISOString().slice(0, 10);
+  const today = new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const yearsAgo = (n) => `${Number(today.slice(0, 4)) - n}${today.slice(4)}`;
+  let message;
+  if (date > today) message = 'Ngày sinh không được ở tương lai';
+  else if (date > yearsAgo(15) || date <= yearsAgo(81)) message = 'Ngày sinh không hợp lệ: tuổi phải từ 15 đến 80';
+  if (message) ctx.addIssue({ code: z.ZodIssueCode.custom, message });
+});
+
 // Không có cv, profileEmbedding, savedJobIds: key lạ bị zod loại bỏ (mục 8.2)
 export const updateProfileSchema = z.object({
   // Lưu ở tài khoản (users.fullName); cùng quy tắc với đăng ký, không cho xóa
@@ -60,7 +71,7 @@ export const updateProfileSchema = z.object({
   headline: str(150),
   about: str(5000),
   location: str(100),
-  dateOfBirth: z.coerce.date({ errorMap: () => ({ message: 'Ngày sinh không hợp lệ' }) }).nullish(),
+  dateOfBirth: dateOfBirth.nullish(),
   targetRole: str(150),
   targetCategory: enumOf('Ngành nghề mục tiêu', JOB_CATEGORY).nullish(),
   expectedSalary: z

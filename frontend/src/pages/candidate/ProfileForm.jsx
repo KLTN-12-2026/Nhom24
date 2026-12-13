@@ -15,10 +15,12 @@ import {
   Switch,
   Tabs,
 } from 'antd';
+import dayjs from 'dayjs';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { getErrorCode, getErrorDetails, getErrorMessage } from '../../api/axios';
 import { updateMyProfile } from '../../api/candidates';
+import OtpModal from '../../components/OtpModal';
 import useSkillSuggestions from '../../components/useSkillSuggestions';
 import {
   EDUCATION,
@@ -31,8 +33,8 @@ import {
   SKILL_TYPE,
 } from '../../constants';
 import { useAuth } from '../../context/AuthContext';
-import { phoneRule } from '../../utils/phone';
-import { toFormValues, toPayload } from './profileMapper';
+import { normalizePhone, phoneRule } from '../../utils/phone';
+import { TAB_FIELDS, toFormValues, toTabFormValues, toTabPayload } from './profileMapper';
 
 const SKILL_TYPE_LABEL = { technical: 'Chuyên môn', soft: 'Kỹ năng mềm', language: 'Ngoại ngữ', tool: 'Công cụ' };
 const SKILL_LEVEL_LABEL = { beginner: 'Cơ bản', intermediate: 'Trung bình', advanced: 'Nâng cao', unknown: 'Chưa rõ' };
@@ -41,6 +43,20 @@ const opts = (values, labels) => values.map((v) => ({ value: v, label: labels[v]
 const categoryOptions = opts(JOB_CATEGORY, JOB_CATEGORY_LABEL);
 const monthPicker = { picker: 'month', format: 'MM/YYYY', style: { width: '100%' }, placeholder: 'Tháng/năm' };
 const yearRules = [{ type: 'number', min: 1950, max: 2100, message: 'Năm không hợp lệ' }];
+
+// Ô bắt buộc của tab "Thông tin chung"; `whitespace` chỉ dùng cho ô chữ
+const mustEnter = (message) => ({ required: true, whitespace: true, message });
+const mustHave = (message) => ({ required: true, message });
+
+const youngestBirthDate = () => dayjs().subtract(15, 'year').endOf('day');
+const oldestBirthDate = () => dayjs().subtract(81, 'year').add(1, 'day').startOf('day');
+const isOutOfAgeRange = (d) => d.isAfter(youngestBirthDate()) || d.isBefore(oldestBirthDate());
+const birthDateRule = {
+  validator: (_, d) => {
+    if (!d || !isOutOfAgeRange(d)) return Promise.resolve();
+    return Promise.reject(new Error(d.isAfter(dayjs()) ? 'Ngày sinh không được ở tương lai' : 'Tuổi phải từ 15 đến 80'));
+  },
+};
 
 function SkillRow({ field, remove }) {
   const { options, setTerm } = useSkillSuggestions();
@@ -80,25 +96,54 @@ const AddButton = ({ onClick, children }) => (
   </Button>
 );
 
-function GeneralTab() {
+// Ô số điện thoại kèm trạng thái xác minh. Nút "Xác minh" dùng chung PhoneVerifyBox (qua OtpModal).
+function PhoneStatus({ profile }) {
+  const form = Form.useFormInstance();
+  const phoneValue = Form.useWatch('phone', form);
+  const queryClient = useQueryClient();
+  const { refreshUser } = useAuth();
+  const [open, setOpen] = useState(false);
+
+  const saved = Boolean(profile.phone) && normalizePhone(phoneValue) === profile.phone;
+  if (!profile.phone) return <span className="muted">Lưu hồ sơ để có thể xác minh số điện thoại.</span>;
+  if (!saved) return <span className="muted">Số mới cần được lưu rồi xác minh lại.</span>;
+  if (profile.phoneVerified) return <span className="account__tag account__tag--ok">Đã xác minh</span>;
+
+  const onVerified = async () => {
+    const account = await refreshUser().catch(() => null);
+    queryClient.setQueryData(['profile'], (old) => ({ ...old, phoneVerified: true, ...(account && { phone: account.phone }) }));
+    queryClient.invalidateQueries({ queryKey: ['account'] });
+  };
+  return (
+    <>
+      <span className="account__tag account__tag--warn">Chưa xác minh</span>{' '}
+      <Button size="small" onClick={() => setOpen(true)}>
+        Xác minh
+      </Button>
+      <OtpModal open={open} onClose={() => setOpen(false)} onVerified={onVerified} />
+    </>
+  );
+}
+
+function GeneralTab({ profile }) {
   return (
     <Row gutter={16}>
       <Col xs={24}>
         <Form.Item
           label="Họ và tên"
           name="fullName"
-          rules={[{ required: true, whitespace: true, message: 'Họ tên là bắt buộc' }, { max: 100, message: 'Họ tên tối đa 100 ký tự' }]}
+          rules={[mustEnter('Vui lòng nhập họ và tên'), { max: 100, message: 'Họ tên tối đa 100 ký tự' }]}
         >
           <Input autoComplete="name" placeholder="VD: Nguyễn Văn An" />
         </Form.Item>
       </Col>
       <Col xs={24} md={12}>
-        <Form.Item label="Chức danh / tiêu đề hồ sơ" name="headline" rules={[{ max: 150, message: 'Tối đa 150 ký tự' }]}>
+        <Form.Item label="Chức danh / tiêu đề hồ sơ" name="headline" rules={[mustEnter('Vui lòng nhập chức danh / tiêu đề hồ sơ'), { max: 150, message: 'Tối đa 150 ký tự' }]}>
           <Input placeholder="VD: Lập trình viên React" />
         </Form.Item>
       </Col>
       <Col xs={24} md={12}>
-        <Form.Item label="Nơi ở (tỉnh/thành)" name="location" rules={[{ max: 100, message: 'Tối đa 100 ký tự' }]}>
+        <Form.Item label="Nơi ở (tỉnh/thành)" name="location" rules={[mustEnter('Vui lòng nhập nơi ở'), { max: 100, message: 'Tối đa 100 ký tự' }]}>
           <Input placeholder="VD: Hà Nội" />
         </Form.Item>
       </Col>
@@ -106,39 +151,49 @@ function GeneralTab() {
         <Form.Item
           label="Số điện thoại"
           name="phone"
-          rules={[phoneRule]}
-          extra="Bắt buộc khi ứng tuyển. Chỉ nhà tuyển dụng của tin bạn đã nộp đơn mới thấy số này."
+          rules={[mustEnter('Vui lòng nhập số điện thoại hợp lệ'), phoneRule]}
+          extra={
+            <>
+              Bắt buộc khi ứng tuyển. Chỉ nhà tuyển dụng của tin bạn đã nộp đơn mới thấy số này. <PhoneStatus profile={profile} />
+            </>
+          }
         >
           <Input inputMode="tel" autoComplete="tel" placeholder="VD: 0912 345 678" />
         </Form.Item>
       </Col>
       <Col xs={24} md={12}>
-        <Form.Item label="Ngày sinh" name="dateOfBirth">
-          <DatePicker format="DD/MM/YYYY" style={{ width: '100%' }} placeholder="Chọn ngày" disabledDate={(d) => d && d.isAfter(new Date())} />
+        <Form.Item label="Ngày sinh" name="dateOfBirth" rules={[mustHave('Vui lòng chọn ngày sinh'), birthDateRule]}>
+          <DatePicker
+            format="DD/MM/YYYY"
+            style={{ width: '100%' }}
+            placeholder="Chọn ngày"
+            defaultPickerValue={dayjs().subtract(22, 'year')}
+            disabledDate={(d) => d && isOutOfAgeRange(d)}
+          />
         </Form.Item>
       </Col>
       <Col xs={24} md={12}>
-        <Form.Item label="Số năm kinh nghiệm" name="totalYearsExperience">
+        <Form.Item label="Số năm kinh nghiệm" name="totalYearsExperience" rules={[mustHave('Vui lòng nhập số năm kinh nghiệm (chưa có thì nhập 0)')]}>
           <InputNumber min={0} max={60} step={0.5} style={{ width: '100%' }} placeholder="VD: 2.5" />
         </Form.Item>
       </Col>
       <Col xs={24} md={8}>
-        <Form.Item label="Trình độ học vấn cao nhất" name="highestEducation">
+        <Form.Item label="Trình độ học vấn cao nhất" name="highestEducation" rules={[mustHave('Vui lòng chọn trình độ học vấn cao nhất')]}>
           <Select allowClear placeholder="Chọn" options={opts(EDUCATION, EDUCATION_LABEL)} />
         </Form.Item>
       </Col>
       <Col xs={24} md={8}>
-        <Form.Item label="Lĩnh vực chính" name="primaryField">
+        <Form.Item label="Lĩnh vực chính" name="primaryField" rules={[mustHave('Vui lòng chọn lĩnh vực chính')]}>
           <Select allowClear showSearch optionFilterProp="label" placeholder="Chọn" options={categoryOptions} />
         </Form.Item>
       </Col>
       <Col xs={24} md={8}>
-        <Form.Item label="Cấp bậc hiện tại" name="seniority">
+        <Form.Item label="Cấp bậc hiện tại" name="seniority" rules={[mustHave('Vui lòng chọn cấp bậc hiện tại')]}>
           <Select allowClear placeholder="Chọn" options={opts(LEVEL, LEVEL_LABEL)} />
         </Form.Item>
       </Col>
       <Col xs={24}>
-        <Form.Item label="Giới thiệu bản thân" name="about" rules={[{ max: 5000, message: 'Tối đa 5000 ký tự' }]}>
+        <Form.Item label="Giới thiệu bản thân" name="about" rules={[mustEnter('Vui lòng nhập giới thiệu bản thân'), { max: 5000, message: 'Tối đa 5000 ký tự' }]}>
           <Input.TextArea rows={5} showCount maxLength={5000} placeholder="Tóm tắt kinh nghiệm, thế mạnh và định hướng của bạn" />
         </Form.Item>
       </Col>
@@ -358,17 +413,12 @@ function EducationTab() {
   );
 }
 
-// Trường nào thuộc tab nào, để mở đúng tab khi có lỗi nhập liệu
-const TAB_OF_FIELD = {
-  skills: 'skills',
-  experiences: 'experience',
-  educations: 'education',
-  certifications: 'education',
-  languages: 'education',
-  targetRole: 'goal',
-  targetCategory: 'goal',
-  expectedMin: 'goal',
-  expectedMax: 'goal',
+const TAB_LABEL = {
+  general: 'Thông tin chung',
+  goal: 'Mục tiêu nghề nghiệp',
+  skills: 'Kỹ năng',
+  experience: 'Kinh nghiệm',
+  education: 'Học vấn & chứng chỉ',
 };
 
 export default function ProfileForm({ form, profile, onSaved }) {
@@ -379,15 +429,22 @@ export default function ProfileForm({ form, profile, onSaved }) {
   const [serverError, setServerError] = useState(null);
 
   const save = useMutation({
-    mutationFn: (values) => updateMyProfile(toPayload(values)),
-    onSuccess: (data) => {
+    mutationFn: ({ payload }) => updateMyProfile(payload),
+    onSuccess: (data, { tab }) => {
       setServerError(null);
       queryClient.setQueryData(['profile'], data);
-      form.setFieldsValue(toFormValues(data));
+      // Chỉ nạp lại tab vừa lưu, thay đổi chưa lưu ở tab khác được giữ nguyên
+      form.setFieldsValue(toTabFormValues(data, tab));
       onSaved?.(data);
       refreshUser().catch(() => {}); // họ tên và số điện thoại nằm ở tài khoản
       queryClient.invalidateQueries({ queryKey: ['account'] });
-      message.success('Đã lưu hồ sơ');
+      message.success(`Đã lưu mục ${TAB_LABEL[tab]}`);
+      const values = form.getFieldsValue(true);
+      const saved = toFormValues(data);
+      const unsaved = Object.keys(TAB_FIELDS).filter(
+        (t) => t !== tab && JSON.stringify(toTabPayload(values, t)) !== JSON.stringify(toTabPayload(saved, t)),
+      );
+      if (unsaved.length) message.warning(`${unsaved.map((t) => TAB_LABEL[t]).join(', ')} có thay đổi chưa lưu`, 5);
       // Hồ sơ đổi thì điểm phù hợp và gợi ý cũ không còn đúng
       ['match', 'recommendations'].forEach((k) => queryClient.invalidateQueries({ queryKey: [k] }));
     },
@@ -400,28 +457,41 @@ export default function ProfileForm({ form, profile, onSaved }) {
     },
   });
 
-  const onFinishFailed = ({ errorFields }) => {
-    const first = errorFields?.[0]?.name?.[0];
-    if (TAB_OF_FIELD[first]) setActiveTab(TAB_OF_FIELD[first]);
-    message.error('Vui lòng kiểm tra lại các trường báo lỗi');
+  // Chỉ kiểm tra và gửi phần của tab đang mở; "Thông tin chung" chỉ bắt buộc khi lưu từ chính tab đó
+  const submit = async () => {
+    const tab = activeTab;
+    setServerError(null);
+    try {
+      await form.validateFields(TAB_FIELDS[tab], { recursive: true });
+    } catch ({ errorFields }) {
+      const name = errorFields?.[0]?.name;
+      if (!name) return;
+      message.error('Vui lòng kiểm tra lại các trường báo lỗi');
+      form.scrollToField(name, { block: 'center' });
+      return;
+    }
+    save.mutate({ tab, payload: toTabPayload(form.getFieldsValue(true), tab) });
   };
 
   const tabs = [
-    { key: 'general', label: 'Thông tin chung', children: <GeneralTab /> },
-    { key: 'goal', label: 'Mục tiêu nghề nghiệp', children: <GoalTab /> },
-    { key: 'skills', label: 'Kỹ năng', children: <SkillsTab /> },
-    { key: 'experience', label: 'Kinh nghiệm', children: <ExperienceTab /> },
-    { key: 'education', label: 'Học vấn & chứng chỉ', children: <EducationTab /> },
-  ].map((t) => ({ ...t, forceRender: true }));
+    { key: 'general', children: <GeneralTab profile={profile} /> },
+    { key: 'goal', children: <GoalTab /> },
+    { key: 'skills', children: <SkillsTab /> },
+    { key: 'experience', children: <ExperienceTab /> },
+    { key: 'education', children: <EducationTab /> },
+  ].map((t) => ({ ...t, label: TAB_LABEL[t.key], forceRender: true }));
 
   return (
     <Form
       form={form}
       layout="vertical"
       initialValues={toFormValues(profile)}
-      onFinish={(values) => save.mutate(values)}
-      onFinishFailed={onFinishFailed}
-      scrollToFirstError
+      // Chặn cách gửi mặc định (luôn kiểm tra mọi ô) để dùng submit ở trên
+      onSubmitCapture={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        submit();
+      }}
     >
       <Card title="Thông tin hồ sơ" styles={{ body: { paddingTop: 8 } }}>
         {serverError && (
@@ -443,7 +513,14 @@ export default function ProfileForm({ form, profile, onSaved }) {
             }
           />
         )}
-        <Tabs activeKey={activeTab} onChange={setActiveTab} items={tabs} />
+        <Tabs
+          activeKey={activeTab}
+          onChange={(key) => {
+            setServerError(null); // lỗi lưu của tab này không hiện ở tab khác
+            setActiveTab(key);
+          }}
+          items={tabs}
+        />
       </Card>
       <div className="savebar">
         <Button onClick={() => form.setFieldsValue(toFormValues(profile))} disabled={save.isPending}>

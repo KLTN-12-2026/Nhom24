@@ -94,6 +94,7 @@ export default function ProfilePage() {
   const { message } = App.useApp();
   const [form] = Form.useForm();
   const queryClient = useQueryClient();
+  const { refreshUser } = useAuth();
 
   const { data: profile, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['profile'],
@@ -118,6 +119,7 @@ export default function ProfilePage() {
   const onProfileChanged = async () => {
     const { data } = await refetch();
     if (data) form.setFieldsValue(toFormValues(data));
+    refreshUser().catch(() => {}); // CV có thể vừa điền số điện thoại vào tài khoản
     ['match', 'recommendations'].forEach((k) => queryClient.invalidateQueries({ queryKey: [k] }));
   };
 

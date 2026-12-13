@@ -171,10 +171,9 @@ describe('3. cv.parsed, GET /cv/parsed, POST /cv/apply-parsed', () => {
   it('apply-parsed: điền trường trống, overwrite ghi đè, tính lại embedding, không gọi LLM', async () => {
     const candidate = await registerUser('candidate');
     await uploadCv(candidate);
-    await request(app)
-      .put(`${API}/candidates/me`)
-      .set(candidate.auth)
-      .send({ about: 'Giới thiệu do tôi viết', location: null, skills: [{ name: 'Excel', type: 'tool' }] });
+    // Hồ sơ thiếu ô: sửa thẳng DB vì mục "Thông tin chung" không cho lưu thiếu
+    await CandidateProfile.updateOne({ userId: candidate.id }, { about: 'Giới thiệu do tôi viết', $unset: { location: '' } });
+    await request(app).put(`${API}/candidates/me`).set(candidate.auth).send({ skills: [{ name: 'Excel', type: 'tool' }] });
 
     let llmCalls = 0;
     setMockResponder(async () => {

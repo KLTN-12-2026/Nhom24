@@ -24,6 +24,8 @@
  *   chờ vì công ty chưa xác minh (employer-unverified@demo.com); khóa chống trùng là (employer, tiêu đề); chạy lại không tạo thêm.
  * `--embed` sau khi nạp, tính embedding cho tin và hồ sơ còn thiếu/lỗi thời bằng provider hiện hành (theo .env),
  *   theo lô nhỏ; gọi API thật nên tốn quota. Không bật thì embedding được tính bù ở lần dùng AI đầu tiên.
+ * `--bulk` / `--embed-bulk` (chế độ riêng, không chạy phần seed ở trên): dữ liệu demo cỡ lớn, xem scripts/bulk/bulkSeed.js.
+ *   `--embed` tính cho MỌI tin và hồ sơ còn thiếu, gồm cả dữ liệu bulk.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -949,8 +951,18 @@ export async function embedSeedData({ onProgress = () => {}, batchSize = EMBED_B
 }
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+// Cờ chỉ có nghĩa ở chế độ bulk: gõ thiếu --bulk thì báo lỗi, KHÔNG rơi xuống seed thường (vd `--dry-run` đơn lẻ)
+const BULK_FLAGS = /^--(bulk|embed-bulk|embed-limit|dry-run|companies|jobs|candidates|seed|public-ratio|allow-remote-db)(=|$)/;
 
-if (isMain) {
+if (isMain && process.argv.slice(2).some((arg) => BULK_FLAGS.test(arg))) {
+  try {
+    const { runBulkCli } = await import('./bulk/bulkSeed.js');
+    await runBulkCli(process.argv.slice(2));
+  } catch (err) {
+    console.error(`Seed thất bại: ${redactSecrets(err.message)}`);
+    process.exitCode = 1;
+  }
+} else if (isMain) {
   try {
     const { host, name } = describeConnection(await connectDB());
     console.log(`Đã kết nối MongoDB: host=${host}, database=${name}`);

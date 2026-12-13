@@ -1,7 +1,7 @@
 import { Alert, App, Button, Form, Input, Radio } from 'antd';
 import TermsConsent from '../../components/TermsConsent';
 import { useState } from 'react';
-import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { getErrorDetails, getErrorMessage } from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
 import GoogleSignInButton from '../../components/GoogleSignInButton';
@@ -10,6 +10,7 @@ import { GOOGLE_ENABLED, ROLE_HOME } from '../../constants';
 import PasswordStrength from '../../components/PasswordStrength';
 import { phoneRule } from '../../utils/phone';
 import { confirmRule, passwordRules } from '../../utils/password';
+import { redirectTarget } from '../../utils/redirect';
 
 export default function RegisterPage() {
   usePageMeta('Đăng ký', 'Tạo tài khoản ứng viên hoặc nhà tuyển dụng.', { noindex: true });
@@ -17,6 +18,7 @@ export default function RegisterPage() {
   const { message } = App.useApp();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const [form] = Form.useForm();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
@@ -24,14 +26,16 @@ export default function RegisterPage() {
   const password = Form.useWatch('password', form);
   const acceptTerms = Form.useWatch('acceptTerms', form) === true;
 
-  if (isAuthenticated) return <Navigate to={ROLE_HOME[role] || '/'} replace />;
+  // Đăng ký xong trang vẽ lại trước khi navigate bên dưới có hiệu lực, nên hai chỗ phải dùng cùng một đích
+  const target = redirectTarget(location);
+  if (isAuthenticated) return <Navigate to={target || ROLE_HOME[role] || '/'} replace />;
 
   const onGoogle = async (credential, accept) => {
     const user = await googleLogin(credential, form.getFieldValue('role'), accept);
     if (user.role === 'employer' && !user.phone) {
       message.info('Vui lòng bổ sung số điện thoại và xác minh công ty để đăng tin.');
     }
-    navigate(ROLE_HOME[user.role] || '/', { replace: true });
+    navigate(target || ROLE_HOME[user.role] || '/', { replace: true });
   };
 
   const onFinish = async (values) => {
@@ -50,7 +54,7 @@ export default function RegisterPage() {
     try {
       const user = await register(payload);
       message.success('Đăng ký thành công. Chúng tôi đã gửi thư xác minh tới email của bạn.');
-      navigate(ROLE_HOME[user.role] || '/', { replace: true });
+      navigate(target || ROLE_HOME[user.role] || '/', { replace: true });
     } catch (err) {
       // Gắn lỗi theo trường nếu backend trả details
       const details = getErrorDetails(err);
@@ -146,7 +150,7 @@ export default function RegisterPage() {
           </Button>
         </Form>
         <div className="auth__foot">
-          Đã có tài khoản? <Link to="/login">Đăng nhập</Link>
+          Đã có tài khoản? <Link to={{ pathname: '/login', search: location.search }} state={location.state}>Đăng nhập</Link>
         </div>
       </div>
     </div>

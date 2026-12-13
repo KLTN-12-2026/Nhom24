@@ -65,6 +65,14 @@ export const sendPhoneOtp = asyncHandler(async (req, res) =>
   sendSuccess(res, await verification.sendPhoneOtp(req.user.id)),
 );
 
+export const startFirebasePhone = asyncHandler(async (req, res) =>
+  sendSuccess(res, await verification.startFirebasePhone(req.user.id)),
+);
+
+export const verifyFirebasePhone = asyncHandler(async (req, res) =>
+  sendSuccess(res, await verification.verifyFirebasePhone(req.user.id, req.body)),
+);
+
 export const verifyPhoneOtp = asyncHandler(async (req, res) =>
   sendSuccess(res, await verification.verifyPhoneOtp(req.user.id, req.body)),
 );

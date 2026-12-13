@@ -99,6 +99,10 @@ export const verifyEmailSchema = z.object({
 
 export const phoneBodySchema = z.object({ phone: phoneSchema });
 
+export const firebaseTokenSchema = z.object({
+  idToken: z.string({ required_error: 'Thiếu mã xác minh' }).trim().min(20, 'Mã xác minh không hợp lệ').max(4096, 'Mã xác minh không hợp lệ'),
+});
+
 export const otpCodeSchema = z.object({
   code: z.string(required('Mã xác minh')).trim().regex(/^\d{6}$/, 'Mã xác minh gồm 6 chữ số'),
 });

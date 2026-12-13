@@ -1,6 +1,6 @@
-# Nền tảng tuyển dụng trực tuyến hỗ trợ sàng lọc ứng viên bằng AI
-
-Đồ án: nghiên cứu và phát triển nền tảng tuyển dụng trực tuyến có sàng lọc ứng viên thông minh và định hướng nghề nghiệp dựa trên AI.
+# Nhom24
+Nghiên cứu và phát triển nền tảng tuyển dụng trực tuyến hỗ trợ sàng lọc ứng viên thông minh và định hướng nghề nghiệp dựa trên AI  
+GVHD: ThS. Đỗ Thành Bảo Ngọc
 
 Ba vai trò: **candidate** (ứng viên), **employer** (nhà tuyển dụng), **admin** (quản trị viên). Hợp đồng chung về API, enum và cấu trúc thư mục nằm ở [`CONTRACT.md`](CONTRACT.md) (nguồn sự thật duy nhất).
 
@@ -18,7 +18,16 @@ docs/       Tài liệu, báo cáo
 ## Yêu cầu
 
 - Node.js >= 20
-- MongoDB 7 (cài local hoặc dùng Atlas free)
+- MongoDB 7 **chạy dạng replica set** (hệ thống dùng transaction; server và script từ chối chạy trên MongoDB đơn lẻ)
+  - **Atlas** (kể cả gói free) đã là replica set: chỉ cần dán chuỗi kết nối vào `MONGODB_URI`, không phải làm gì thêm.
+  - **Cài local**: bật replica set một nút (làm một lần):
+
+    ```bash
+    mongod --replSet rs0 --dbpath <thư-mục-dữ-liệu>   # giữ cửa sổ này chạy
+    mongosh --eval "rs.initiate()"                    # ở cửa sổ khác, chỉ lần đầu
+    ```
+
+    rồi đặt `MONGODB_URI=mongodb://127.0.0.1:27017/recruitment_ai?replicaSet=rs0`. Nếu MongoDB đang chạy dạng dịch vụ, thêm `replication.replSetName: rs0` vào `mongod.cfg`, khởi động lại dịch vụ rồi chạy `rs.initiate()`.
 
 ## Cài đặt
 
@@ -26,6 +35,10 @@ docs/       Tài liệu, báo cáo
 cd backend
 npm install
 cp .env.example .env     # rồi sửa các giá trị trong .env
+
+cd ../frontend
+npm install
+cp .env.example .env     # mặc định đã trỏ tới API ở http://localhost:5000
 ```
 
 ## Cấu hình `.env`
@@ -35,7 +48,7 @@ File `backend/.env` không được commit (đã nằm trong `.gitignore`). Các
 | Biến | Ý nghĩa |
 |---|---|
 | `PORT` | Cổng API (mặc định 5000) |
-| `MONGODB_URI` | Chuỗi kết nối MongoDB, ví dụ `mongodb://127.0.0.1:27017/recruitment_ai` |
+| `MONGODB_URI` | Chuỗi kết nối MongoDB (phải là replica set), ví dụ `mongodb://127.0.0.1:27017/recruitment_ai?replicaSet=rs0` |
 | `CLIENT_URL` | Origin của frontend để bật CORS (mặc định `http://localhost:5173`) |
 | `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` | Khóa ký token. **Bắt buộc đổi** khỏi giá trị `change_me_*` khi chạy production |
 | `AUTO_APPROVE_JOBS` | `true`: tin gửi duyệt được đăng ngay (tiện demo); từ v1.14 chỉ áp cho công ty đã xác minh |
@@ -52,12 +65,30 @@ File `backend/.env` không được commit (đã nằm trong `.gitignore`). Các
 
 ## Chạy dev
 
+Cần hai cửa sổ terminal.
+
 ```bash
 cd backend
 npm run dev        # API tại http://localhost:5000/api/v1
 ```
 
-Kiểm tra: `GET http://localhost:5000/api/v1/health`.
+```bash
+cd frontend
+npm run dev        # giao diện tại http://localhost:5173
+```
+
+Kiểm tra: `GET http://localhost:5000/api/v1/health`, rồi mở `http://localhost:5173`. Biến của frontend (trong `frontend/.env`): `VITE_API_URL` (mặc định `http://localhost:5000/api/v1`), `VITE_SITE_URL`. Bản build: `npm run build` rồi `npm run preview`.
+
+### Chuẩn bị bản demo
+
+Sau khi cài đặt, nạp dữ liệu demo trước khi chạy dev (**`--reset` xóa sạch dữ liệu hiện có**):
+
+```bash
+cd backend
+node scripts/seed.js --reset --full --demo --embed
+```
+
+`--embed` gọi API AI thật theo cấu hình `.env` (tốn quota); bỏ cờ này nếu chưa có khóa. Tài khoản đăng nhập ở mục [Tài khoản mẫu](#tài-khoản-mẫu). Trang quản trị đăng nhập ở cổng riêng `http://localhost:5173/admin/login`.
 
 ## Nạp dữ liệu mẫu
 
@@ -92,6 +123,10 @@ Chỉ dùng cho môi trường dev/demo; không dùng các mật khẩu này ở
 | `admin@demo.com` | `Admin@123` | admin |
 | `employer1@demo.com`, `employer2@demo.com` | `Employer@123` | employer (mỗi người 1 công ty) |
 | `candidate1@demo.com` … `candidate3@demo.com` | `Candidate@123` | candidate (đã gắn sẵn hồ sơ và CV đã phân tích) |
+| `employer-unverified@demo.com` | `Employer@123` | employer có công ty chưa xác minh |
+| `employer3@demo.com` … (chỉ khi seed `--demo`) | `Employer@123` | employer của các công ty demo |
+
+`employer1`, `employer2` đã được xác minh. Chỉ công ty đã xác minh, với tin đang đăng, mới xem được **ứng viên gợi ý**. Khi admin khóa một nhà tuyển dụng, tin của họ ẩn khỏi mọi trang công khai và ngừng nhận đơn; mở khóa thì hiện lại.
 
 ## Quy trình làm việc
 

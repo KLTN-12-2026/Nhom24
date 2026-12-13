@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import { WalletOrder } from '../../models/index.js';
 import { env } from '../../config/env.js';
 import { getPackage } from '../../config/pricing.js';
+import { newOrderCode, simulationEnabled, transferInfo } from '../../providers/payment/bank.js';
 import { findPaymentProvider, activePaymentProvider } from '../../providers/payment/index.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { skipOf } from '../../utils/queryHelpers.js';
@@ -28,7 +29,17 @@ export const orderDto = (o) => ({
   expiresAt: o.expiresAt,
   createdAt: o.createdAt,
   paidAt: o.paidAt ?? null,
+  ...(o.provider === 'bank' && { code: o.txnRef }), // nội dung chuyển khoản
 });
+
+/** Đơn chuyển khoản còn chờ thì kèm thông tin để hiện QR */
+const withTransfer = (o) => ({
+  ...orderDto(o),
+  ...(o.provider === 'bank' && o.status === 'pending' && { payment: transferInfo({ amountVnd: o.amountVnd, code: o.txnRef }) }),
+});
+
+// Chỉ cổng chuyển khoản không giả lập mới thu tiền thật
+const isSandbox = (providerName) => providerName !== 'bank' || simulationEnabled();
 
 /** Đơn chờ quá hạn chuyển expired (một chiều, không bao giờ ngược lại) */
 export const expireOrders = ({ userId } = {}) =>
@@ -58,7 +69,7 @@ export async function resumeOrder(user, id, ipAddr) {
   const provider = findPaymentProvider(order.provider);
   if (!provider || env.PAYMENT_PROVIDER !== order.provider) throw new ApiError('NOT_IMPLEMENTED', 'Cổng thanh toán của đơn này hiện không dùng được');
   provider.assertReady?.();
-  return { order: orderDto(order), payUrl: await payUrlOf(provider, order, ipAddr), sandbox: true };
+  return { order: orderDto(order), payUrl: await payUrlOf(provider, order, ipAddr), sandbox: isSandbox(order.provider) };
 }
 
 /** POST /wallet/orders/:id/cancel: hủy đơn chờ của mình (chỉ khi còn `pending`) */
@@ -89,11 +100,11 @@ export async function createOrder(user, { packageId }, ipAddr) {
     points: pkg.points,
     bonusPoints: pkg.bonusPoints,
     provider: provider.name,
-    txnRef: String(_id),
+    txnRef: provider.name === 'bank' ? newOrderCode() : String(_id),
     expiresAt: new Date(Date.now() + env.WALLET_ORDER_TTL_MINUTES * 60 * 1000),
   });
   try {
-    return { order: orderDto(order), payUrl: await payUrlOf(provider, order, ipAddr), sandbox: true };
+    return { order: orderDto(order), payUrl: await payUrlOf(provider, order, ipAddr), sandbox: isSandbox(provider.name) };
   } catch (err) {
     await WalletOrder.deleteOne({ _id });
     throw err;
@@ -114,8 +125,27 @@ export async function getOrder(user, id) {
   await expireOrders({ userId: user.id });
   const order = await WalletOrder.findOne({ _id: id, userId: user.id }).lean(); // đơn của người khác: NOT_FOUND
   if (!order) throw new ApiError('NOT_FOUND', 'Không tìm thấy đơn nạp');
-  return orderDto(order);
+  return withTransfer(order);
 }
+
+/** Cộng điểm gốc và điểm thưởng của đơn trong transaction của bên gọi (đã gọi ensureWallet) */
+export async function creditOrder(order, session) {
+  const base = { userId: order.userId, refType: 'order', refId: String(order._id) };
+  await applyEntry({ ...base, type: 'topup', points: order.points, key: `topup:${order._id}` }, { session });
+  if (order.bonusPoints > 0) {
+    await applyEntry({ ...base, type: 'bonus', points: order.bonusPoints, key: `bonus:${order._id}`, reason: 'Điểm thưởng theo gói nạp' }, { session });
+  }
+}
+
+export const notifyTopup = (order) =>
+  createNotification({
+    userId: order.userId,
+    type: 'system',
+    title: 'Nạp điểm thành công',
+    message: `Đã cộng ${order.points + order.bonusPoints} điểm vào ví của bạn.`,
+    link: '/candidate/wallet',
+    meta: { orderId: String(order._id) },
+  });
 
 const rsp = (RspCode, Message) => ({ RspCode, Message });
 const TXN_REF = /^[0-9a-f]{24}$/i;
@@ -178,22 +208,11 @@ export async function processCallback(providerName, params) {
       { session },
     );
     if (!won) return false; // một lần gọi khác đã chốt đơn
-    const base = { userId: order.userId, refType: 'order', refId: String(order._id) };
-    await applyEntry({ ...base, type: 'topup', points: order.points, key: `topup:${order._id}` }, { session });
-    if (order.bonusPoints > 0) {
-      await applyEntry({ ...base, type: 'bonus', points: order.bonusPoints, key: `bonus:${order._id}`, reason: 'Điểm thưởng theo gói nạp' }, { session });
-    }
+    await creditOrder(order, session);
     return true;
   });
   if (!claimed) return rsp('02', 'Order already confirmed');
-  await createNotification({
-    userId: order.userId,
-    type: 'system',
-    title: 'Nạp điểm thành công',
-    message: `Đã cộng ${order.points + order.bonusPoints} điểm vào ví của bạn.`,
-    link: '/candidate/wallet',
-    meta: { orderId: String(order._id) },
-  });
+  await notifyTopup(order);
   return rsp('00', 'Confirm Success');
 }
 

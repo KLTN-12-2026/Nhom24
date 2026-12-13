@@ -3,9 +3,11 @@ import { VERIFICATION } from '../../config/constants.js';
 import { env } from '../../config/env.js';
 import { User, VerificationToken } from '../../models/index.js';
 import { sendMail } from '../../providers/mail/index.js';
+import { verifyFirebaseIdToken } from '../../providers/phoneVerify/firebase.js';
 import { sendSms } from '../../providers/sms/index.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { sha256 } from '../../utils/hash.js';
+import { normalizePhone } from '../../utils/phone.js';
 
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -96,7 +98,10 @@ const otpHash = (userId, code) =>
 
 const randomCode = () => String(crypto.randomInt(0, 10 ** VERIFICATION.OTP_DIGITS)).padStart(VERIFICATION.OTP_DIGITS, '0');
 
+const firebaseMode = () => env.PHONE_VERIFY_PROVIDER === 'firebase';
+
 export async function sendPhoneOtp(userId) {
+  if (firebaseMode()) throw new ApiError('NOT_IMPLEMENTED', 'Hệ thống đang dùng xác minh qua Firebase, không gửi mã theo cách này');
   const user = await User.findById(userId);
   if (!user) throw new ApiError('UNAUTHORIZED', 'Tài khoản không tồn tại');
   if (!user.phone) throw new ApiError('PHONE_REQUIRED', 'Bạn cần nhập số điện thoại trước khi nhận mã xác minh');
@@ -118,6 +123,7 @@ export async function sendPhoneOtp(userId) {
 }
 
 export async function verifyPhoneOtp(userId, { code }) {
+  if (firebaseMode()) throw new ApiError('NOT_IMPLEMENTED', 'Hệ thống đang dùng xác minh qua Firebase, không nhập mã theo cách này');
   const user = await User.findById(userId);
   if (!user) throw new ApiError('UNAUTHORIZED', 'Tài khoản không tồn tại');
   if (user.phoneVerified) return { verified: true };
@@ -152,4 +158,68 @@ export async function verifyPhoneOtp(userId, { code }) {
     User.updateOne({ _id: user._id }, { phoneVerified: true, phoneVerifiedAt: new Date() }),
   ]);
   return { verified: true };
+}
+
+// ---------- Firebase Phone Auth ----------
+// SMS do Firebase gửi thẳng từ trình duyệt. Backend không thấy được việc gửi, nên giữ hạn mức bằng cách bắt buộc xin phép
+// ở `start` trước mỗi lần gửi (theo tài khoản ở đây, theo IP ở route), rồi nhận ID token ở `verify`.
+
+const DAY_MS = 24 * HOUR_MS;
+const FIREBASE_TOKEN_MAX_AGE_SECONDS = 10 * 60; // ID token phải do một lần đăng nhập SMS vừa xong
+
+function assertFirebaseMode() {
+  if (!firebaseMode()) throw new ApiError('NOT_IMPLEMENTED', 'Xác minh số điện thoại bằng Firebase chưa được bật');
+}
+
+async function assertSmsQuota(userId) {
+  const since = (ms) => ({ $gte: new Date(Date.now() - ms) });
+  const last = await VerificationToken.findOne({ userId, type: 'phone' }).sort({ createdAt: -1 }).select('createdAt');
+  if (last) {
+    const wait = Math.ceil((last.createdAt.getTime() + VERIFICATION.RESEND_COOLDOWN_SECONDS * 1000 - Date.now()) / 1000);
+    if (wait > 0) throw new ApiError('RATE_LIMITED', `Vui lòng chờ ${wait} giây trước khi gửi lại`);
+  }
+  const [hour, day] = await Promise.all([
+    VerificationToken.countDocuments({ userId, type: 'phone', createdAt: since(HOUR_MS) }),
+    VerificationToken.countDocuments({ userId, type: 'phone', createdAt: since(DAY_MS) }),
+  ]);
+  if (hour >= env.PHONE_SMS_PER_HOUR) throw new ApiError('RATE_LIMITED', 'Bạn đã gửi mã quá nhiều lần trong một giờ, vui lòng thử lại sau');
+  if (day >= env.PHONE_SMS_PER_DAY) throw new ApiError('RATE_LIMITED', 'Bạn đã đạt số lần gửi mã tối đa trong ngày, vui lòng thử lại ngày mai');
+}
+
+/** Xin phép gửi một SMS: kiểm tra hạn mức rồi ghi nhận một lần gửi. Trình duyệt chỉ gọi Firebase sau khi nhận thành công. */
+export async function startFirebasePhone(userId) {
+  assertFirebaseMode();
+  const user = await User.findById(userId);
+  if (!user) throw new ApiError('UNAUTHORIZED', 'Tài khoản không tồn tại');
+  if (!user.phone) throw new ApiError('PHONE_REQUIRED', 'Bạn cần nhập số điện thoại trước khi nhận mã xác minh');
+  if (user.phoneVerified) return { message: 'Số điện thoại đã được xác minh', alreadyVerified: true };
+
+  await assertSmsQuota(user._id);
+  await issue(user._id, 'phone', 'firebase', VERIFICATION.OTP_MINUTES * 60 * 1000, { phone: user.phone });
+  return { phone: user.phone, resendAfterSeconds: VERIFICATION.RESEND_COOLDOWN_SECONDS, alreadyVerified: false };
+}
+
+/** Nhận ID token của Firebase, kiểm tra số trong token khớp số tài khoản rồi đánh dấu đã xác minh */
+export async function verifyFirebasePhone(userId, { idToken }) {
+  assertFirebaseMode();
+  const user = await User.findById(userId);
+  if (!user) throw new ApiError('UNAUTHORIZED', 'Tài khoản không tồn tại');
+  if (user.phoneVerified) return { verified: true, alreadyVerified: true }; // không đổi phoneVerifiedAt
+  if (!user.phone) throw new ApiError('PHONE_REQUIRED', 'Bạn cần nhập số điện thoại trước khi xác minh');
+
+  const claims = await verifyFirebaseIdToken(idToken);
+  const nowSeconds = Date.now() / 1000;
+  if (claims.sign_in_provider !== 'phone' || !Number.isFinite(claims.auth_time) || claims.auth_time < nowSeconds - FIREBASE_TOKEN_MAX_AGE_SECONDS) {
+    throw new ApiError('TOKEN_EXPIRED', 'Phiên xác minh đã hết hạn, hãy gửi mã mới');
+  }
+  const tokenPhone = normalizePhone(claims.phone_number);
+  if (!tokenPhone || tokenPhone !== user.phone) {
+    throw new ApiError('TOKEN_INVALID', 'Số điện thoại được xác minh không khớp với số trong tài khoản');
+  }
+
+  // Điều kiện theo đúng số đã đối chiếu: nếu số vừa bị đổi giữa chừng thì không đánh dấu nhầm
+  const result = await User.updateOne({ _id: user._id, phone: tokenPhone, phoneVerified: { $ne: true } }, { phoneVerified: true, phoneVerifiedAt: new Date() });
+  if (result.matchedCount === 0) throw new ApiError('CONFLICT', 'Số điện thoại vừa được thay đổi, hãy xác minh lại');
+  await VerificationToken.updateMany({ userId: user._id, type: 'phone', consumedAt: null }, { consumedAt: new Date() });
+  return { verified: true, alreadyVerified: false };
 }

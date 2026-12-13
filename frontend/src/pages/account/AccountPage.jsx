@@ -6,6 +6,7 @@ import { getNotificationSettings, updateNotificationSettings } from '../../api/a
 import { changePassword, getAccount } from '../../api/auth';
 import { getErrorCode, getErrorMessage } from '../../api/axios';
 import ErrorState from '../../components/ErrorState';
+import OtpModal from '../../components/OtpModal';
 import Loading from '../../components/Loading';
 import PageHeader from '../../components/PageHeader';
 import PasswordStrength from '../../components/PasswordStrength';
@@ -133,7 +134,7 @@ function PasswordCard({ account }) {
 // v1.19: bốn công tắc thông báo việc làm. Chỉ ứng viên có tìm kiếm đã lưu và công ty theo dõi nên chỉ hiện cho ứng viên.
 const NOTIFICATION_SWITCHES = [
   { key: 'inApp', label: 'Thông báo trên chuông', hint: 'Hiện trong ứng dụng khi có tin mới khớp.' },
-  { key: 'email', label: 'Email', hint: 'Gửi thư tới email của tài khoản. Mỗi thư có liên kết hủy một chạm.' },
+  { key: 'email', label: 'Email', hint: 'Gửi thư tới email của tài khoản. Thư gợi ý việc làm có liên kết hủy một chạm.' },
   { key: 'newJobs', label: 'Việc làm mới từ tìm kiếm đã lưu', hint: 'Tin mới khớp các tìm kiếm bạn đã lưu.' },
   { key: 'followedCompanies', label: 'Tin mới của công ty đang theo dõi', hint: 'Công ty bạn theo dõi vừa đăng tin được duyệt.' },
 ];
@@ -157,7 +158,7 @@ function NotificationsCard() {
         Thông báo
       </h2>
       <p className="account__section-sub">
-        Chọn cách bạn nhận tin về việc làm mới. Thông báo về đơn ứng tuyển và tài khoản luôn được gửi.{' '}
+        Chọn cách bạn nhận thông báo. Thông báo về đơn ứng tuyển luôn hiện trong ứng dụng. Nếu tắt Email, bạn không nhận thư kết quả đơn và thư báo tin đã đóng; thư mời phỏng vấn và thư bảo mật tài khoản vẫn được gửi.{' '}
         <Link to="/candidate/saved-searches">Quản lý tìm kiếm đã lưu</Link> · <Link to="/candidate/following">Công ty đang theo dõi</Link>
       </p>
       {query.isLoading ? (
@@ -231,6 +232,32 @@ function SessionsCard() {
   );
 }
 
+// Số điện thoại và nút "Xác minh" khi chưa xác minh (OtpModal dùng chung PhoneVerifyBox)
+function PhoneRow({ user }) {
+  const queryClient = useQueryClient();
+  const { refreshUser } = useAuth();
+  const [open, setOpen] = useState(false);
+  const onVerified = () => {
+    refreshUser().catch(() => {});
+    queryClient.invalidateQueries({ queryKey: ['account'] });
+    queryClient.invalidateQueries({ queryKey: ['profile'] });
+  };
+  return (
+    <Row label="Số điện thoại">
+      {user.phone || <span className="muted">Chưa có</span>}
+      {user.phone && <Tag tone={user.phoneVerified ? 'ok' : 'warn'}>{user.phoneVerified ? 'Đã xác minh' : 'Chưa xác minh'}</Tag>}
+      {user.phone && !user.phoneVerified && (
+        <>
+          <Button size="small" onClick={() => setOpen(true)}>
+            Xác minh
+          </Button>
+          <OtpModal open={open} onClose={() => setOpen(false)} onVerified={onVerified} />
+        </>
+      )}
+    </Row>
+  );
+}
+
 export default function AccountPage() {
   usePageMeta('Tài khoản', 'Thông tin tài khoản, mật khẩu và phiên đăng nhập.', { noindex: true });
   const query = useQuery({ queryKey: ['account'], queryFn: getAccount });
@@ -251,10 +278,7 @@ export default function AccountPage() {
             <Tag tone={user.emailVerified ? 'ok' : 'warn'}>{user.emailVerified ? 'Đã xác minh' : 'Chưa xác minh'}</Tag>
           </Row>
           <Row label="Họ tên">{user.fullName}</Row>
-          <Row label="Số điện thoại">
-            {user.phone || <span className="muted">Chưa có</span>}
-            {user.phone && <Tag tone={user.phoneVerified ? 'ok' : 'warn'}>{user.phoneVerified ? 'Đã xác minh' : 'Chưa xác minh'}</Tag>}
-          </Row>
+          <PhoneRow user={user} />
           <Row label="Vai trò">{ROLE_LABEL[user.role]}</Row>
         </dl>
       </Card>

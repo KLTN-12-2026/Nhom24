@@ -1,7 +1,8 @@
 import api, { unwrap, unwrapList } from './axios';
 
 export const listUsers = (params) => api.get('/admin/users', { params }).then(unwrapList);
-export const updateUserStatus = (id, status) => api.patch(`/admin/users/${id}/status`, { status }).then(unwrap);
+export const updateUserStatus = (id, status, reason) =>
+  api.patch(`/admin/users/${id}/status`, { status, ...(reason && { reason }) }).then(unwrap);
 export const listAdminJobs = (params) => api.get('/admin/jobs', { params }).then(unwrapList);
 export const reviewJob = (id, body) => api.patch(`/admin/jobs/${id}/review`, body).then(unwrap);
 export const getAdminStats = () => api.get('/admin/stats').then(unwrap);

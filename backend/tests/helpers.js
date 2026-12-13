@@ -87,6 +87,20 @@ export async function registerCandidateWithCv(n = 1) {
   return candidate;
 }
 
+/** Điền đủ mục "Thông tin chung" để PUT /candidates/me sửa được từng ô trong mục này */
+export const GENERAL_PROFILE = {
+  headline: 'Lập trình viên',
+  location: 'Hà Nội',
+  dateOfBirth: new Date('2000-05-20'),
+  totalYearsExperience: 2,
+  highestEducation: 'bachelor',
+  primaryField: 'it-software',
+  seniority: 'junior',
+  about: 'Giới thiệu ngắn',
+};
+export const fillGeneral = (userId, overrides = {}) =>
+  CandidateProfile.updateOne({ userId }, { ...GENERAL_PROFILE, ...overrides });
+
 export const jobBody = (overrides = {}) => ({
   title: 'Backend Developer',
   description: 'Phát triển API cho hệ thống tuyển dụng',
@@ -112,10 +126,14 @@ export const createJob = async (employer, overrides = {}) => {
   return res.body.data;
 };
 
-/** Tạo tin rồi đưa thẳng sang published (bỏ qua bước admin duyệt) */
+/**
+ * Tạo tin rồi đưa thẳng sang published (bỏ qua bước admin duyệt). Công ty còn 'unverified' được đặt thành 'verified'
+ * (chỉ công ty đã xác minh mới xem được ứng viên gợi ý); test cần công ty chưa xác minh thì đặt lại sau khi gọi.
+ */
 export async function createPublishedJob(employer, overrides = {}) {
   const job = await createJob(employer, overrides);
-  const { Job } = await import('../src/models/index.js');
+  const { Company, Job } = await import('../src/models/index.js');
+  await Company.updateOne({ ownerId: employer.id, verificationStatus: 'unverified' }, { verificationStatus: 'verified' });
   await Job.updateOne({ _id: job.id }, { status: 'published' });
   return { ...job, status: 'published' };
 }

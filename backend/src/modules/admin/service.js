@@ -4,10 +4,12 @@ import { ApiError } from '../../utils/ApiError.js';
 import { isFreeEmail } from '../../utils/email.js';
 import { countBy, dailyCounts, escapeRegex, skipOf } from '../../utils/queryHelpers.js';
 import { buildMeta } from '../../utils/response.js';
+import { JOB_STATUS_TEXT, reasonSentence } from '../../utils/text.js';
 import { refreshJobEmbedding, withCompanies } from '../jobs/service.js';
 import { triggerJobAlerts } from '../alerts/dispatcher.js';
 import { createNotification } from '../notifications/service.js';
 import { importantHash, recordEvent } from '../jobs/moderation.js';
+import { triggerJobClosed } from '../applications/jobClosed.js';
 
 const TOP_CATEGORIES = 5;
 
@@ -38,12 +40,17 @@ export async function listUsers({ role, status, q, page, limit }) {
   return { items: users.map(toUserItem), meta: buildMeta({ page, limit, total }) };
 }
 
-export async function setUserStatus(admin, id, status) {
+export async function setUserStatus(admin, id, { status, reason }) {
   if (id === admin.id) throw new ApiError('FORBIDDEN', 'Bạn không thể khóa chính tài khoản của mình');
   const existing = await User.findById(id).select('deletedAt');
   if (!existing) throw new ApiError('NOT_FOUND', 'Không tìm thấy người dùng');
   if (existing.deletedAt) throw new ApiError('CONFLICT', 'Tài khoản này đã được xóa, không thể mở khóa');
-  const user = await User.findByIdAndUpdate(id, { status }, { new: true });
+  // Mở khóa thì bỏ lý do khóa cũ, lần khóa sau không hiện nhầm
+  const update = {
+    $set: { status, ...(status === 'locked' && reason && { lockReason: reason }) },
+    ...(status === 'active' && { $unset: { lockReason: '' } }),
+  };
+  const user = await User.findByIdAndUpdate(id, update, { new: true });
   return toUserItem(user);
 }
 
@@ -88,7 +95,7 @@ export async function reviewJob(admin, id, { decision, reviewNote }) {
   const job = await Job.findById(id);
   if (!job) throw new ApiError('NOT_FOUND', 'Không tìm thấy tin tuyển dụng');
   if (job.status !== 'pending') {
-    throw new ApiError('INVALID_STATUS_TRANSITION', `Chỉ duyệt được tin đang chờ duyệt, tin này đang "${job.status}"`);
+    throw new ApiError('INVALID_STATUS_TRANSITION', `Chỉ duyệt được tin đang chờ duyệt, tin này đang "${JOB_STATUS_TEXT[job.status]}"`);
   }
 
   const approved = decision === 'approve';
@@ -127,12 +134,14 @@ export async function reviewJob(admin, id, { decision, reviewNote }) {
     title: approved ? 'Tin tuyển dụng đã được duyệt' : 'Tin tuyển dụng bị từ chối',
     message: approved
       ? `Tin "${updated.title}" đã được duyệt và đang hiển thị với ứng viên.`
-      : `Tin "${updated.title}" chưa được duyệt${reviewNote ? `. Lý do: ${reviewNote}` : ''}. Bạn có thể sửa lại và gửi duyệt lần nữa.`,
-    link: approved ? '/employer/jobs' : `/employer/jobs/${updated.id}/edit`,
+      : [`Tin "${updated.title}" chưa được duyệt.`, reasonSentence('Lý do', reviewNote), 'Bạn có thể sửa lại và gửi duyệt lần nữa.'].filter(Boolean).join(' '),
+    link: `/employer/jobs/${updated.id}/edit`, // trang quản lý của chủ tin dùng được cả khi tin đã đóng hoặc bị gỡ
     meta: { jobId: updated.id },
   });
   if (approved && !updated.embeddingHash) await refreshJobEmbedding(id);
   if (approved) await triggerJobAlerts(id); // v1.19
+  // Tin đã từng đăng có thể đang có đơn; bị từ chối khi đang chờ vì báo cáo là gỡ vì vi phạm
+  else await triggerJobClosed(id, job.pendingReason === 'reported' ? 'removed' : 'rejected');
 
   const [item] = await withCompanies([updated]);
   return item;

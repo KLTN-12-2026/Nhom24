@@ -1,6 +1,7 @@
 import { LIMITS, POSTED_WITHIN_DAYS, SEARCH, SIMILAR_JOBS } from '../../config/constants.js';
 import { env } from '../../config/env.js';
-import { Application, CandidateProfile, Company, Job } from '../../models/index.js';
+import { Application, CandidateProfile, Company, Job, ModerationEvent } from '../../models/index.js';
+import { isEmployerLocked } from '../../models/job.js';
 import { triggerJobAlerts } from '../alerts/dispatcher.js';
 import { matchedSearchSet } from '../alerts/service.js';
 import { assertEmailVerified, assertPhoneVerified } from '../../middlewares/verified.js';
@@ -9,6 +10,8 @@ import { skipOf } from '../../utils/queryHelpers.js';
 import { scoreJob, searchTokens, tokenClause, tokenRegex } from '../../utils/search.js';
 import { buildMeta } from '../../utils/response.js';
 import { assertCity, cityMatcher } from '../../utils/provinces.js';
+import { JOB_STATUS_TEXT } from '../../utils/text.js';
+import { triggerJobClosed } from '../applications/jobClosed.js';
 import { toCompanyDto, toCompanySummary } from '../companies/dto.js';
 import { toJobDto } from './dto.js';
 import { embedJob } from '../ai/embeddings.js';
@@ -218,18 +221,55 @@ export async function list(query, user) {
   return { items, meta: buildMeta({ page: query.page, limit: query.limit, total }) };
 }
 
+/** Lần kiểm duyệt quyết định gần nhất là gỡ vì vi phạm (gỡ tin, hoặc từ chối tin đang chờ vì bị báo cáo) */
+async function removedForViolation(jobId) {
+  const last = await ModerationEvent.findOne({
+    jobId,
+    $or: [{ action: { $in: ['approved', 'auto_published', 'removed'] } }, { action: 'rejected', reason: 'reported' }],
+  })
+    .sort({ createdAt: -1, _id: -1 })
+    .select('action');
+  return ['removed', 'rejected'].includes(last?.action);
+}
+
+/** Tin chờ duyệt lại, trả cho người đã nộp đơn: chỉ tiêu đề và tên công ty, không có nội dung chưa được duyệt */
+async function underReviewView(job) {
+  const company = await Company.findById(job.companyId).select('name');
+  return {
+    id: job.id,
+    title: job.title,
+    status: job.status,
+    underReview: true,
+    appliedByMe: true,
+    company: company ? { id: company.id, name: company.name } : null,
+  };
+}
+
 export async function getById(id, user) {
   const existing = await Job.findById(id);
   if (!existing) throw new ApiError('NOT_FOUND', 'Không tìm thấy tin tuyển dụng');
 
   const privileged =
     user && (user.role === 'admin' || (user.role === 'employer' && String(existing.employerId) === user.id));
-  if (!privileged && existing.status !== 'published') {
+  // Ứng viên đã nộp đơn vẫn xem được tin đã đóng (đầy đủ) và tin chờ duyệt lại (rút gọn). Tin bị gỡ thì không.
+  const applicant =
+    !privileged &&
+    ['closed', 'pending'].includes(existing.status) &&
+    user?.role === 'candidate' &&
+    Boolean(await Application.exists({ jobId: existing._id, candidateId: user.id }));
+  // Tin của nhà tuyển dụng bị khóa coi như không tồn tại với người ngoài, kể cả người đã nộp đơn
+  if (!privileged && ((existing.status !== 'published' && !applicant) || (await isEmployerLocked(existing.employerId)))) {
     throw new ApiError('NOT_FOUND', 'Không tìm thấy tin tuyển dụng');
   }
 
-  // Chủ tin và admin xem không tính vào lượt xem
-  const job = privileged
+  if (applicant && existing.status === 'pending') {
+    // Tin bị gỡ vì vi phạm rồi gửi duyệt lại cũng là `pending`: vẫn ẩn cho tới khi được duyệt
+    if (await removedForViolation(existing._id)) throw new ApiError('NOT_FOUND', 'Không tìm thấy tin tuyển dụng');
+    return underReviewView(existing);
+  }
+
+  // Chủ tin, admin và người xem lại tin đã đóng không tính vào lượt xem
+  const job = privileged || applicant
     ? existing
     : await Job.findOneAndUpdate({ _id: id, status: 'published' }, { $inc: { viewsCount: 1 } }, { new: true });
   if (!job) throw new ApiError('NOT_FOUND', 'Không tìm thấy tin tuyển dụng');
@@ -317,7 +357,7 @@ export async function changeStatus(user, id, requested) {
   const from = job.status;
 
   if (!EMPLOYER_TRANSITIONS[from]?.includes(requested)) {
-    throw new ApiError('INVALID_STATUS_TRANSITION', `Không thể chuyển tin từ "${from}" sang "${requested}"`);
+    throw new ApiError('INVALID_STATUS_TRANSITION', `Không thể chuyển tin từ "${JOB_STATUS_TEXT[from]}" sang "${JOB_STATUS_TEXT[requested]}"`);
   }
   // v1.14: đăng / gửi duyệt / mở lại tin cần email (và OTP điện thoại nếu bật) đã xác minh; đóng tin thì không
   if (requested === 'pending' || requested === 'published') {
@@ -357,6 +397,7 @@ export async function changeStatus(user, id, requested) {
     throw new ApiError('INVALID_STATUS_TRANSITION', 'Trạng thái tin vừa được thay đổi, vui lòng tải lại');
   }
   if (decision) await afterDecision(user, updated, from, decision);
+  if (next === 'closed') await triggerJobClosed(id, 'closed');
   if (next === 'published' && !updated.embeddingHash) await refreshJobEmbedding(id);
   if (next === 'published') await triggerJobAlerts(id); // v1.19: báo người theo dõi công ty / tìm kiếm khớp (chỉ khi thật sự đăng)
   const [item] = await withCompanies([updated]);

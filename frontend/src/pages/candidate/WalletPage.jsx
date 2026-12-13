@@ -1,7 +1,7 @@
 import { Alert, App, Button, Select, Table } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { getErrorMessage } from '../../api/axios';
 import { cancelOrder, createOrder, getPricing, getWallet, listOrders, listTransactions, resumeOrder } from '../../api/wallet';
 import Chip from '../../components/Chip';
@@ -19,6 +19,7 @@ import {
 } from '../../constants';
 import { AI_USAGE_KEY } from '../../hooks/useCharge';
 import usePageMeta from '../../hooks/usePageMeta';
+import BankPayModal from './BankPayModal';
 
 const TX_PAGE = 10;
 const signed = (n) => (n > 0 ? `+${n}` : String(n));
@@ -33,7 +34,9 @@ export function SandboxNotice({ pricing, style }) {
       style={style}
       message={pricing?.sandboxNotice || WALLET_SANDBOX_NOTICE}
       description={
-        pricing?.provider === 'vnpay'
+        pricing?.provider === 'bank'
+          ? 'Chế độ giả lập nạp bằng chuyển khoản. Không cần chuyển tiền thật.'
+          : pricing?.provider === 'vnpay'
           ? 'Bạn sẽ được chuyển sang trang thanh toán thử nghiệm (sandbox) của VNPAY. Hãy dùng thẻ thử do VNPAY cung cấp, không nhập thẻ thật.'
           : 'Đây là cổng thanh toán giả lập để dùng thử. Không có khoản tiền nào bị trừ.'
       }
@@ -41,7 +44,7 @@ export function SandboxNotice({ pricing, style }) {
   );
 }
 
-function Packages({ pricing }) {
+function Packages({ pricing, onShowQr }) {
   const { modal, message } = App.useApp();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -51,8 +54,9 @@ function Packages({ pricing }) {
     mutationFn: createOrder,
     onSuccess: ({ order, payUrl }) => {
       queryClient.invalidateQueries({ queryKey: ['wallet', 'orders'] });
-      // Cổng giả lập ở ngay trong ứng dụng; VNPAY thì chuyển sang trang thanh toán của họ
-      if (order.provider === 'mock') navigate(`/candidate/wallet/mock-pay?order=${order.id}`);
+      // Chuyển khoản hiện QR tại chỗ; cổng giả lập ở trong ứng dụng; VNPAY thì chuyển sang trang thanh toán của họ
+      if (order.provider === 'bank') onShowQr(order.id);
+      else if (order.provider === 'mock') navigate(`/candidate/wallet/mock-pay?order=${order.id}`);
       else window.location.assign(payUrl);
     },
     onError: (err) => message.error(getErrorMessage(err, 'Không tạo được đơn nạp, vui lòng thử lại')),
@@ -69,7 +73,7 @@ function Packages({ pricing }) {
             {pkg.bonusPoints > 0 ? `, nhận ${pkg.points} điểm và thưởng thêm ${pkg.bonusPoints} điểm (tổng ${pkg.totalPoints} điểm).` : `, nhận ${pkg.points} điểm.`}
           </p>
           <p style={{ marginBottom: 0 }}>
-            <strong>{pricing.sandboxNotice}</strong>. Điểm không hết hạn, không quy đổi ra tiền và không chuyển nhượng.
+            {pricing.sandboxNotice && <strong>{pricing.sandboxNotice}. </strong>}Điểm không hết hạn, không quy đổi ra tiền và không chuyển nhượng.
           </p>
         </div>
       ),
@@ -97,7 +101,7 @@ function Packages({ pricing }) {
   );
 }
 
-function OrdersTable() {
+function OrdersTable({ onShowQr }) {
   const { message, modal } = App.useApp();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -106,7 +110,8 @@ function OrdersTable() {
   const resume = useMutation({
     mutationFn: resumeOrder,
     onSuccess: ({ order, payUrl }) => {
-      if (order.provider === 'mock') navigate(`/candidate/wallet/mock-pay?order=${order.id}`);
+      if (order.provider === 'bank') onShowQr(order.id);
+      else if (order.provider === 'mock') navigate(`/candidate/wallet/mock-pay?order=${order.id}`);
       else window.location.assign(payUrl);
     },
     onError: (err) => {
@@ -130,7 +135,10 @@ function OrdersTable() {
   const confirmCancel = (o) =>
     modal.confirm({
       title: 'Hủy đơn nạp này?',
-      content: 'Nếu bạn đã thanh toán ở cổng thanh toán, điểm vẫn được cộng khi cổng xác nhận.',
+      content:
+        o.provider === 'bank'
+          ? 'Nếu bạn đã chuyển khoản, đừng hủy: tiền chuyển cho đơn đã hủy không tự cộng điểm.'
+          : 'Nếu bạn đã thanh toán ở cổng thanh toán, điểm vẫn được cộng khi cổng xác nhận.',
       okText: 'Hủy đơn',
       cancelText: 'Giữ đơn',
       onOk: () => {
@@ -254,6 +262,9 @@ function Transactions() {
 export default function WalletPage() {
   usePageMeta('Ví điểm');
   const queryClient = useQueryClient();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const qrOrderId = searchParams.get('order'); // đơn chuyển khoản đang mở QR
+  const showQr = (id) => setSearchParams(id ? { order: id } : {}, { replace: true });
   const pricing = useQuery({ queryKey: ['wallet', 'pricing'], queryFn: getPricing, staleTime: 5 * 60 * 1000 });
   const wallet = useQuery({ queryKey: ['wallet', 'balance'], queryFn: getWallet, staleTime: 0 });
 
@@ -278,6 +289,7 @@ export default function WalletPage() {
         }
       />
       <SandboxNotice pricing={p} style={{ marginBottom: 16 }} />
+      <BankPayModal orderId={qrOrderId} onClose={() => showQr(null)} />
 
       <div className="grid-2">
         <section className="panel" aria-labelledby="wallet-balance-title">
@@ -328,7 +340,7 @@ export default function WalletPage() {
           </span>
         </div>
         <div className="panel__body">
-          <Packages pricing={p} />
+          <Packages pricing={p} onShowQr={showQr} />
           <ul className="wallet-policy bullet-list">
             <li>Điểm không hết hạn, không quy đổi ra tiền, không chuyển nhượng và không hoàn tiền.</li>
             <li>
@@ -347,7 +359,7 @@ export default function WalletPage() {
           </span>
         </div>
         <div className="panel__body">
-          <OrdersTable />
+          <OrdersTable onShowQr={showQr} />
         </div>
       </section>
 

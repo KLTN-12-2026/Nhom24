@@ -1,10 +1,12 @@
 import { AUTO_PUBLISH } from '../../config/constants.js';
 import { Company, Job, ModerationEvent, User } from '../../models/index.js';
 import { ApiError } from '../../utils/ApiError.js';
+import { JOB_STATUS_TEXT, reasonSentence } from '../../utils/text.js';
 import { toPrivateCompanyDto } from '../companies/dto.js';
 import { getSettingsView, recordEvent, updateSettings as saveSettings } from '../jobs/moderation.js';
 import { createNotification } from '../notifications/service.js';
 import { toOwner } from './moderation.js';
+import { triggerJobClosed } from '../applications/jobClosed.js';
 
 // Thao tác kiểm duyệt của admin (CONTRACT 7.11, 8.9): gỡ tin, cờ "luôn duyệt tay", thu hồi xác minh, cài đặt tự đăng.
 
@@ -39,7 +41,7 @@ export async function takedownJob(admin, id, { note, flagCompany }) {
   const job = await Job.findById(id);
   if (!job) throw new ApiError('NOT_FOUND', 'Không tìm thấy tin tuyển dụng');
   if (!['published', 'pending'].includes(job.status)) {
-    throw new ApiError('INVALID_STATUS_TRANSITION', `Chỉ gỡ được tin đang đăng hoặc chờ duyệt, tin này đang "${job.status}"`);
+    throw new ApiError('INVALID_STATUS_TRANSITION', `Chỉ gỡ được tin đang đăng hoặc chờ duyệt, tin này đang "${JOB_STATUS_TEXT[job.status]}"`);
   }
   const updated = await Job.findOneAndUpdate(
     { _id: id, status: job.status },
@@ -67,10 +69,11 @@ export async function takedownJob(admin, id, { note, flagCompany }) {
     userId: updated.employerId,
     type: 'job_rejected',
     title: 'Tin tuyển dụng đã bị gỡ',
-    message: `Tin "${updated.title}" đã bị quản trị viên gỡ. Ghi chú: ${note}`,
+    message: [`Tin "${updated.title}" đã bị quản trị viên gỡ.`, reasonSentence('Ghi chú', note)].filter(Boolean).join(' '),
     link: `/employer/jobs/${updated.id}/edit`,
     meta: { jobId: updated.id },
   });
+  await triggerJobClosed(updated.id, 'removed');
   return { id: updated.id, status: updated.status, flaggedCompany: Boolean(flagCompany) };
 }
 
@@ -125,7 +128,7 @@ export async function revokeVerification(admin, id, { reason }) {
     userId: company.ownerId,
     type: 'system',
     title: 'Trạng thái xác minh công ty đã bị thu hồi',
-    message: `Công ty "${company.name}" không còn được xác minh. Lý do: ${reason}. Bạn có thể bổ sung hồ sơ và gửi lại.`,
+    message: `Công ty "${company.name}" không còn được xác minh. ${reasonSentence('Lý do', reason)} Bạn có thể bổ sung hồ sơ xác minh và gửi lại.`,
     link: '/employer/company/verification',
     meta: { companyId: company.id },
   });

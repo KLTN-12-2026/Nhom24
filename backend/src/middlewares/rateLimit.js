@@ -95,6 +95,14 @@ export const resendAccountLimiter = createLimiter({
   message: 'Bạn gửi yêu cầu quá nhiều lần, vui lòng thử lại sau',
 });
 
+/** Xin gửi SMS xác minh bằng Firebase (mỗi SMS tốn tiền): 6 lần / giờ / IP, ngoài giới hạn theo tài khoản trong verification.js */
+export const phoneSmsIpLimiter = createLimiter({
+  windowMs: HOUR,
+  limit: 6,
+  key: ipKey,
+  message: 'Bạn xin gửi mã quá nhiều lần, vui lòng thử lại sau',
+});
+
 /** Xác minh bằng mã / token: chặn dò (30 lần / 15 phút / IP) */
 export const verifyLimiter = createLimiter({
   windowMs: 15 * MINUTE,

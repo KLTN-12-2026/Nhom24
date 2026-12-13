@@ -5,6 +5,7 @@ import {
   forgotEmailLimiter,
   forgotIpLimiter,
   loginAccountLimiter,
+  phoneSmsIpLimiter,
   googleLimiter,
   loginLimiter,
   passwordChangeLimiter,
@@ -24,6 +25,7 @@ import {
   googleSchema,
   loginSchema,
   logoutSchema,
+  firebaseTokenSchema,
   otpCodeSchema,
   phoneBodySchema,
   refreshSchema,
@@ -76,6 +78,9 @@ router.post('/verify-email', verifyLimiter, validate({ body: verifyEmailSchema }
 router.post('/resend-verification', auth, resendIpLimiter, resendAccountLimiter, controller.resendVerification);
 router.put('/phone', auth, validate({ body: phoneBodySchema }), controller.setPhone);
 router.post('/phone/send-otp', auth, resendIpLimiter, resendAccountLimiter, controller.sendPhoneOtp);
+// Firebase Phone Auth: SMS do Firebase gửi từ trình duyệt, nên phải xin phép backend (đếm hạn mức) trước khi gửi
+router.post('/phone/firebase/start', auth, phoneSmsIpLimiter, resendAccountLimiter, controller.startFirebasePhone);
+router.post('/phone/firebase/verify', auth, verifyLimiter, validate({ body: firebaseTokenSchema }), controller.verifyFirebasePhone);
 router.post('/phone/verify-otp', auth, verifyLimiter, validate({ body: otpCodeSchema }), controller.verifyPhoneOtp);
 
 export default router;

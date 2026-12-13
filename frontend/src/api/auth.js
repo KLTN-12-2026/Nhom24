@@ -23,3 +23,5 @@ export const resendVerification = () => api.post('/auth/resend-verification').th
 export const setPhone = (phone) => api.put('/auth/phone', { phone }).then(unwrap);
 export const sendPhoneOtp = () => api.post('/auth/phone/send-otp').then(unwrap);
 export const verifyPhoneOtp = (code) => api.post('/auth/phone/verify-otp', { code }).then(unwrap);
+export const startFirebasePhone = () => api.post('/auth/phone/firebase/start').then(unwrap);
+export const verifyFirebasePhone = (idToken) => api.post('/auth/phone/firebase/verify', { idToken }).then(unwrap);

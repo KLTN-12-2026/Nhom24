@@ -10,6 +10,7 @@ import { VerificationToken } from '../../models/verificationToken.js';
 import { User } from '../../models/user.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { isDisposableEmail } from '../../utils/email.js';
+import { reasonSentence } from '../../utils/text.js';
 import { hashIp } from '../../utils/privacy.js';
 import { comparePassword, hashPassword, sha256 } from '../../utils/hash.js';
 import { verifyGoogleCredential } from '../../providers/google.js';
@@ -110,6 +111,12 @@ export async function register({ email, password, fullName, role, phone, company
 
 const invalidCredentials = () => new ApiError('INVALID_CREDENTIALS', 'Email hoặc mật khẩu không đúng');
 
+// Chỉ truyền `reason` khi danh tính đã được xác thực (đúng mật khẩu hoặc Google)
+const lockedError = (reason) => {
+  const parts = ['Tài khoản đã bị khóa.', reasonSentence('Lý do', reason), 'Vui lòng liên hệ bộ phận hỗ trợ qua trang Liên hệ.'];
+  return new ApiError('FORBIDDEN', parts.filter(Boolean).join(' '));
+};
+
 // Băm giả để mọi nhánh thất bại đều tốn đúng một lần so bcrypt: thời gian phản hồi không cho biết email có tồn tại hay không
 let dummyHash;
 const compareOrDummy = async (password, hash) => {
@@ -120,14 +127,15 @@ const compareOrDummy = async (password, hash) => {
 
 /** Cổng người dùng: tài khoản admin bị từ chối bằng đúng lỗi "sai thông tin" để không lộ email nào là admin */
 export async function login({ email, password }) {
-  const user = await User.findOne({ email }).select('+passwordHash');
+  const user = await User.findOne({ email }).select('+passwordHash +lockReason');
   // v1.15: tài khoản tạo bằng Google không có mật khẩu: nói rõ để người dùng bấm đúng nút
   if (user && user.role !== 'admin' && !user.passwordHash && user.googleId) {
     throw new ApiError('UNAUTHORIZED', 'Tài khoản này đăng nhập bằng Google');
   }
   const passwordOk = await compareOrDummy(password, user?.passwordHash);
   if (!user || user.role === 'admin' || !passwordOk) throw invalidCredentials();
-  if (user.status === 'locked') throw new ApiError('FORBIDDEN', 'Tài khoản đã bị khóa');
+  // Tới đây mật khẩu đã đúng nên mới được nói lý do khóa
+  if (user.status === 'locked') throw lockedError(user.lockReason);
 
   user.lastLoginAt = new Date();
   await user.save();
@@ -171,11 +179,14 @@ export async function adminLogin({ email, password }, { ip } = {}) {
 export async function googleLogin({ credential, role = 'candidate', acceptTerms }) {
   const g = await verifyGoogleCredential(credential);
 
-  let user = (await User.findOne({ googleId: g.sub })) || (await User.findOne({ email: g.email }));
+  let user =
+    (await User.findOne({ googleId: g.sub }).select('+lockReason')) ||
+    (await User.findOne({ email: g.email }).select('+lockReason'));
 
   if (user) {
     if (user.role === 'admin') throw new ApiError('FORBIDDEN', 'Tài khoản quản trị không đăng nhập bằng Google');
-    if (user.status === 'locked') throw new ApiError('FORBIDDEN', 'Tài khoản đã bị khóa');
+    // Email đã nối với tài khoản Google khác thì chưa chắc là chủ tài khoản: không nói lý do
+    if (user.status === 'locked') throw lockedError(!user.googleId || user.googleId === g.sub ? user.lockReason : undefined);
     if (user.googleId && user.googleId !== g.sub) {
       throw new ApiError('FORBIDDEN', 'Email này đã được nối với một tài khoản Google khác');
     }

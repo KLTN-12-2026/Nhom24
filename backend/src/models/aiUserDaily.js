@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 
 const { ObjectId } = mongoose.Schema.Types;
 
-// Số lượt gọi LLM thật của từng người mỗi ngày, mọi công cụ (CONTRACT 6.21)
+// Số lượt gọi LLM thật của từng người mỗi ngày, mọi công cụ
 const aiUserDailySchema = new mongoose.Schema(
   {
     userId: { type: ObjectId, ref: 'User', required: true },

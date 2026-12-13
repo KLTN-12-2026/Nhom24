@@ -111,6 +111,14 @@ export async function candidatesForJob(user, jobId, { limit, minScore }) {
   if (String(job.employerId) !== user.id) {
     throw new ApiError('FORBIDDEN', 'Bạn không phải chủ của tin tuyển dụng này');
   }
+  // Hồ sơ công khai chỉ mở cho nhà tuyển dụng đã xác minh và đang thật sự tuyển (đơn đã nộp vào tin thì xem ở /applications)
+  const company = await Company.findById(job.companyId).select('verificationStatus').lean();
+  if (company?.verificationStatus !== 'verified') {
+    throw new ApiError('FORBIDDEN', 'Chỉ công ty đã được xác minh mới xem được ứng viên gợi ý. Hãy gửi hồ sơ ở mục Xác minh công ty.');
+  }
+  if (job.status !== 'published') {
+    throw new ApiError('FORBIDDEN', 'Chỉ xem được ứng viên gợi ý khi tin đang được đăng. Hãy đăng tin trước rồi quay lại.');
+  }
   await ensureJobEmbeddings([job]);
 
   const applied = await Application.distinct('candidateId', { jobId: job._id });

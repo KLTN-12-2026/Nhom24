@@ -1,9 +1,11 @@
 import { ALERTS } from '../../config/constants.js';
 import { env } from '../../config/env.js';
 import { Company, CompanyFollow, Job, JobAlert, SavedSearch, User } from '../../models/index.js';
+import { isEmployerLocked } from '../../models/job.js';
 import { sendMail } from '../../providers/mail/index.js';
 import { buildListFilter } from '../jobs/service.js';
 import { createNotification } from '../notifications/service.js';
+import { notifyExpiredJobs } from '../applications/jobClosed.js';
 import { digestEmail, instantAlertEmail, unsubscribeUrl } from './emailTemplates.js';
 import { issueUnsubscribeToken, settingsOf } from './service.js';
 
@@ -101,7 +103,8 @@ export async function dispatchJob(jobId) {
     return { ...stats, skipped: true };
   }
   const company = await Company.findById(job.companyId);
-  if (!company) return { ...stats, skipped: true };
+  // Chủ tin bị khóa: không báo, để trống alertsDispatchedAt cho vòng quét sau khi mở khóa
+  if (!company || (await isEmployerLocked(job.employerId))) return { ...stats, skipped: true };
 
   const recipients = await collectRecipients(job, company);
   stats.matched = recipients.size;
@@ -168,6 +171,10 @@ export async function triggerJobAlerts(jobId) {
 
 /** Quét tin published gần đây mà chưa được xử lý (đăng bằng đường khác, hoặc lúc tiến trình đang tắt) */
 export async function dispatchPendingJobs() {
+  // Cùng nhịp quét: báo người đã nộp đơn về tin vừa hết hạn (lỗi không chặn báo việc mới)
+  await notifyExpiredJobs().catch((err) => {
+    if (!env.isTest) console.error(`[job-closed] không quét được tin hết hạn: ${err.message}`);
+  });
   const since = new Date(Date.now() - env.ALERTS_LOOKBACK_HOURS * HOUR_MS);
   const jobs = await Job.find({
     status: 'published',

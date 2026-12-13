@@ -1,10 +1,9 @@
 // Nội dung dùng chung của khung công khai: điều hướng, chân trang, liên hệ, hỏi đáp.
-// Thông tin liên hệ là thông tin minh họa của đồ án (tên miền .example không có thật).
-
+// Thông tin liên hệ công khai. `address` và `hours` để trống cho tới khi có thông tin thật: trang Liên hệ tự ẩn dòng trống.
 export const CONTACT = {
-  email: 'lienhe@tuyendung-ai.example',
-  address: 'Số 1 Đường Mẫu, Quận 1, Thành phố Hồ Chí Minh (địa chỉ minh họa)',
-  hours: 'Thứ Hai đến thứ Sáu, 8:30 - 17:30',
+  email: 'timviecaionline@gmail.com',
+  address: '',
+  hours: '',
 };
 
 export const DEMO_NOTICE = 'Dữ liệu minh họa phục vụ đồ án tốt nghiệp';

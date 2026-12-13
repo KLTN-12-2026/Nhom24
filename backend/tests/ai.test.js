@@ -15,6 +15,7 @@ import {
   request,
   startDb,
   stopDb,
+  fillGeneral,
 } from './helpers.js';
 
 beforeAll(startDb, 120_000);
@@ -53,10 +54,7 @@ const UNRELATED = {
 };
 
 const makePublic = (candidate) =>
-  request(app)
-    .put(`${API}/candidates/me`)
-    .set(candidate.auth)
-    .send({ isPublic: true, headline: 'Lập trình viên Node.js' });
+  CandidateProfile.updateOne({ userId: candidate.id }, { isPublic: true, headline: 'Lập trình viên Node.js' });
 
 describe('embedding khi tạo/sửa tin và hồ sơ', () => {
   it('tạo tin: lưu embedding + embeddingHash; sửa nội dung thì tính lại, sửa trường khác thì giữ nguyên', async () => {
@@ -88,6 +86,7 @@ describe('embedding khi tạo/sửa tin và hồ sơ', () => {
 
   it('sửa hồ sơ: tính embedding; AI lỗi thì vẫn 200 và để lại cờ tính lại', async () => {
     const candidate = await registerUser('candidate');
+    await fillGeneral(candidate.id);
     let res = await request(app).put(`${API}/candidates/me`).set(candidate.auth).send({ headline: 'Backend Developer' });
     expect(res.status).toBe(200);
     expect(res.body.data).not.toHaveProperty('profileEmbedding');
@@ -187,7 +186,8 @@ describe('chi tiết đơn chấm theo snapshot CV đã nộp', () => {
     await request(app)
       .put(`${API}/candidates/me`)
       .set(candidate.auth)
-      .send({ headline: 'Hoàn toàn khác', skills: [{ name: 'Node.js' }, { name: 'MongoDB' }, { name: 'Docker' }] });
+      .send({ skills: [{ name: 'Node.js' }, { name: 'MongoDB' }, { name: 'Docker' }] });
+    await CandidateProfile.updateOne({ userId: candidate.id }, { headline: 'Hoàn toàn khác' });
     const calls = countExplanationCalls();
 
     const first = await get(`/applications/${applied.id}`, employer);
@@ -214,7 +214,7 @@ describe('chi tiết đơn chấm theo snapshot CV đã nộp', () => {
     const candidate = await registerCandidateWithCv();
     const job = await createPublishedJob(employer, MATCHING);
     const applied = (await request(app).post(`${API}/jobs/${job.id}/apply`).set(candidate.auth).send({})).body.data;
-    await request(app).put(`${API}/candidates/me`).set(candidate.auth).send({ headline: 'Đã đổi' });
+    await CandidateProfile.updateOne({ userId: candidate.id }, { headline: 'Đã đổi' });
 
     breakAi();
     const res = await get(`/applications/${applied.id}`, employer);

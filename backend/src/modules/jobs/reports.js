@@ -1,5 +1,6 @@
 import { LIMITS } from '../../config/constants.js';
 import { Job, JobReport } from '../../models/index.js';
+import { isEmployerLocked } from '../../models/job.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { toDto } from '../../utils/serialize.js';
 import { sendToReviewIfReported } from './moderation.js';
@@ -9,8 +10,10 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** POST /jobs/:id/report: người đã đăng nhập báo cáo một tin, mỗi người một lần cho mỗi tin */
 export async function createReport(user, jobId, { reason, detail }) {
   const job = await Job.findById(jobId).select('employerId status');
-  // Tin chưa công khai thì coi như không tồn tại, giống GET /jobs/:id
-  if (!job || job.status !== 'published') throw new ApiError('NOT_FOUND', 'Không tìm thấy tin tuyển dụng');
+  // Chỉ báo cáo được tin người dùng thường xem được. Một câu chung cho mọi trường hợp để không lộ tin nào đang tồn tại.
+  if (!job || job.status !== 'published' || (await isEmployerLocked(job.employerId))) {
+    throw new ApiError('NOT_FOUND', 'Tin tuyển dụng không tồn tại hoặc không còn hiển thị nên không thể báo cáo');
+  }
   if (String(job.employerId) === user.id) {
     throw new ApiError('FORBIDDEN', 'Bạn không thể báo cáo tin tuyển dụng của chính mình');
   }

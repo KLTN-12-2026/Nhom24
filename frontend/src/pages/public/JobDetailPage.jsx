@@ -110,7 +110,7 @@ function GuestMatchBlock() {
           <Link to="/login" state={{ from: location }}>
             <Button type="primary">Đăng nhập</Button>
           </Link>
-          <Link to="/register">
+          <Link to="/register" state={{ from: location }}>
             <Button>Tạo tài khoản</Button>
           </Link>
         </div>
@@ -143,10 +143,10 @@ export default function JobDetailPage() {
 
   const job = jobQuery.data;
   const skillsText = (job?.requiredSkills ?? []).slice(0, 5).map((s) => s.name).join(', ');
-  // Tin hết hạn, đã đóng hoặc không tìm thấy: noindex và không có dữ liệu JobPosting
+  // Tin hết hạn, đã đóng hoặc không tìm thấy: noindex và không có dữ liệu JobPosting (CONTRACT 8.10)
   usePageMeta(
     job ? `${job.title}${job.company ? ` - ${job.company.name}` : ''}` : jobQuery.isError ? 'Không tìm thấy tin tuyển dụng' : 'Chi tiết việc làm',
-    job
+    job && !job.underReview
       ? `${job.title}${job.company ? ` tại ${job.company.name}` : ''}, ${job.city}. Lương: ${formatSalary(job.salary)}. Hạn nộp ${formatDate(job.deadline)}.${skillsText ? ` Kỹ năng: ${skillsText}.` : ''}`
       : undefined,
     { noindex: jobQuery.isError || (Boolean(job) && !isJobOpen(job)) },
@@ -165,6 +165,28 @@ export default function JobDetailPage() {
       );
     }
     return <ErrorState error={jobQuery.error} onRetry={jobQuery.refetch} />;
+  }
+
+  // Tin chờ duyệt lại: máy chủ chỉ trả tiêu đề và tên công ty cho người đã nộp đơn
+  if (job.underReview) {
+    return (
+      <div className="job-page">
+        <Breadcrumb items={[{ label: 'Trang chủ', to: '/' }, { label: 'Việc làm', to: '/jobs' }, { label: job.title }]} />
+        <h1>{job.title}</h1>
+        {job.company && <p>{job.company.name}</p>}
+        <Alert
+          type="warning"
+          showIcon
+          message="Tin đang được xét duyệt lại"
+          description="Nội dung tin tạm thời được ẩn. Đơn ứng tuyển của bạn vẫn được giữ."
+          action={
+            <Link to="/candidate/applications">
+              <Button size="small">Xem đơn của tôi</Button>
+            </Link>
+          }
+        />
+      </div>
+    );
   }
 
   const expired = isExpired(job.deadline);
@@ -222,6 +244,15 @@ export default function JobDetailPage() {
         job={job}
         afterHead={
           <>
+            {!open && (job.status === 'closed' || expired) && (
+              <Alert
+                type="warning"
+                showIcon
+                style={{ marginTop: 16 }}
+                message="Tin đã đóng"
+                description={expired ? 'Tin đã hết hạn nhận đơn.' : 'Tin không còn nhận đơn ứng tuyển.'}
+              />
+            )}
             {isCandidate && open && <MatchBlock jobId={job.id} nameOf={nameOf} />}
             {isCandidate && open && (
               <AiToolsPanel

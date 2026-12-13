@@ -233,7 +233,7 @@ async function eraseEmployer(user) {
       type: 'application_status',
       title: 'Đơn ứng tuyển đã đóng',
       message: `Nhà tuyển dụng đã đóng tài khoản nên đơn ứng tuyển vị trí "${titleOf.get(String(a.jobId)) ?? 'đã nộp'}" được đóng lại.`,
-      link: '/candidate/applications',
+      link: `/candidate/applications?app=${idOf(a)}`,
       meta: { applicationId: idOf(a), jobId: String(a.jobId), status: 'rejected' },
     });
   }

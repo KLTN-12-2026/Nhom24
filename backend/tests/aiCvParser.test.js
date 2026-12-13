@@ -209,6 +209,33 @@ describe('normalize', () => {
   });
 });
 
+describe('chuẩn hóa số điện thoại và ngày sinh', () => {
+  const now = new Date(Date.UTC(2026, 11, 11));
+  const run = (raw) => normalizeCvParsed(raw, { now });
+
+  it.each(['+84 912 345 678', '0912.345.678', '(+84) 912-345-678', '84912345678'])('số "%s" -> 0912345678', (phone) => {
+    expect(run({ phone }).phone).toBe('0912345678');
+  });
+
+  it('số không phải di động Việt Nam thì giữ nguyên, quá ngắn thì bỏ', () => {
+    expect(run({ phone: '+1 415 555 0100' }).phone).toBe('+1 415 555 0100');
+    expect(run({ phone: '12345' }).phone).toBeNull();
+  });
+
+  it.each(['15/03/2001', '15-3-2001', '15.03.2001', '2001-03-15', '2001-3-15'])('ngày sinh "%s" -> 2001-03-15', (dateOfBirth) => {
+    expect(run({ dateOfBirth }).dateOfBirth).toBe('2001-03-15');
+  });
+
+  it.each(['2001', '03/2001', '31/02/2001', '15/13/2001', '15/03/2030', 'không rõ'])('ngày sinh "%s" -> null', (dateOfBirth) => {
+    expect(run({ dateOfBirth }).dateOfBirth).toBeNull();
+  });
+
+  it('CV không có thông tin thì cả hai là null', () => {
+    expect(run({})).toMatchObject({ phone: null, dateOfBirth: null });
+    expect(run({ phone: null, dateOfBirth: 'null' })).toMatchObject({ phone: null, dateOfBirth: null });
+  });
+});
+
 describe('tách skill gộp html/css', () => {
   it.each(['html/css', 'HTML & CSS', 'html5/css3', 'HTML CSS'])('"%s" -> html + css', (name) => {
     expect(expandSkillName(name)).toEqual(['html', 'css']);

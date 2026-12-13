@@ -2,17 +2,22 @@ import path from 'node:path';
 import { env } from '../../config/env.js';
 import { APPLICATION_STATUS, LIMITS } from '../../config/constants.js';
 import { Application, CandidateProfile, Company, Job, User } from '../../models/index.js';
+import { isEmployerLocked } from '../../models/job.js';
 import { assertEmailVerified, assertPhoneVerified } from '../../middlewares/verified.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { countBy, skipOf } from '../../utils/queryHelpers.js';
 import { resolveStoredPath } from '../../utils/files.js';
+import { sendMail } from '../../providers/mail/index.js';
 import { buildMeta } from '../../utils/response.js';
 import { toDto } from '../../utils/serialize.js';
+import { reasonSentence } from '../../utils/text.js';
 import { toCompanySummary } from '../companies/dto.js';
 import { getApplicationMatch, scoreApplication } from '../ai/matching.js';
+import { settingsOf } from '../alerts/service.js';
 import { getOwnedJob } from '../jobs/service.js';
 import { createNotification } from '../notifications/service.js';
 import { forCandidate, isOwner, loadAuthorized } from './access.js';
+import { resultEmail } from './emailTemplates.js';
 import { buildInterview, notifyInterviewScheduled } from './interviews.js';
 import { messageStats } from './messages.js';
 
@@ -26,23 +31,35 @@ export const EMPLOYER_TRANSITIONS = {
 };
 export const WITHDRAWABLE = ['submitted', 'viewed', 'shortlisted', 'interview', 'offered'];
 
+// Tên trạng thái trong câu báo lỗi, khớp nhãn trên giao diện (frontend constants.js)
+const STATUS_TEXT = {
+  submitted: 'Đã nộp',
+  viewed: 'Đã xem',
+  shortlisted: 'Vào danh sách ngắn',
+  interview: 'Phỏng vấn',
+  offered: 'Nhận đề nghị',
+  hired: 'Trúng tuyển',
+  rejected: 'Từ chối',
+  withdrawn: 'Đã rút',
+};
+
 // Nội dung thông báo gửi ứng viên khi đơn đổi trạng thái (v1.13): tiêu đề ngắn, câu chữ nêu rõ việc gì đã xảy ra
 const STATUS_NOTICE = {
   viewed: {
-    title: 'Nhà tuyển dụng đã xem hồ sơ của bạn',
-    message: (job, company) => `${company} đã mở hồ sơ ứng tuyển vị trí "${job}" của bạn.`,
+    title: 'Nhà tuyển dụng đã xem đơn ứng tuyển của bạn',
+    message: (job, company) => `${company} đã xem đơn ứng tuyển vị trí "${job}" của bạn.`,
   },
   shortlisted: {
-    title: 'Hồ sơ của bạn vào danh sách ngắn',
-    message: (job, company) => `${company} đã đưa hồ sơ của bạn cho vị trí "${job}" vào danh sách ngắn. Hãy theo dõi để nhận lời mời tiếp theo.`,
+    title: 'Đơn ứng tuyển của bạn vào danh sách ngắn',
+    message: (job, company) => `${company} đã đưa đơn ứng tuyển vị trí "${job}" của bạn vào danh sách ngắn. Bạn sẽ nhận thông báo khi có bước tiếp theo.`,
   },
   interview: {
     title: 'Bạn được mời phỏng vấn',
-    message: (job, company) => `${company} mời bạn phỏng vấn vị trí "${job}". Hãy kiểm tra email và số điện thoại để nhận lịch cụ thể.`,
+    message: (job, company) => `${company} mời bạn phỏng vấn vị trí "${job}". Nhà tuyển dụng sẽ gửi lịch cụ thể sau.`,
   },
   offered: {
     title: 'Bạn nhận được đề nghị làm việc',
-    message: (job, company) => `${company} gửi đề nghị làm việc vị trí "${job}" cho bạn. Hãy kiểm tra tin nhắn trong hồ sơ để biết chi tiết.`,
+    message: (job, company) => `${company} gửi đề nghị làm việc vị trí "${job}" cho bạn. Mở đơn ứng tuyển để xem tin nhắn hoặc hỏi thêm chi tiết.`,
   },
   hired: {
     title: 'Chúc mừng, bạn đã trúng tuyển',
@@ -51,11 +68,13 @@ const STATUS_NOTICE = {
   rejected: {
     title: 'Đơn ứng tuyển chưa được chọn',
     message: (job, company, reason) =>
-      `${company} chưa chọn hồ sơ của bạn cho vị trí "${job}" lần này.${reason ? ` Lý do: ${reason}` : ' Bạn có thể xem thêm các việc làm phù hợp khác.'}`,
+      `${company} chưa chọn đơn ứng tuyển vị trí "${job}" của bạn lần này. ${reasonSentence('Lý do', reason) || 'Bạn có thể xem thêm các việc làm phù hợp khác.'}`,
   },
 };
 
-function jobSummary(job, company) {
+// Tin đang chờ duyệt lại: lương và thành phố có thể vừa bị sửa và chưa được duyệt nên không đưa cho ứng viên
+function jobSummary(job, company, { forEmployer = false } = {}) {
+  const hidden = !forEmployer && job.status === 'pending';
   return {
     id: job.id,
     title: job.title,
@@ -63,8 +82,8 @@ function jobSummary(job, company) {
     level: job.level,
     employmentType: job.employmentType,
     workMode: job.workMode,
-    city: job.city,
-    salary: job.salary,
+    city: hidden ? null : job.city,
+    salary: hidden ? null : job.salary,
     deadline: job.deadline,
     status: job.status,
     companyId: job.companyId,
@@ -115,6 +134,9 @@ export async function apply(user, jobId, { coverLetter, phone }) {
   }
   if (job.status !== 'published' || job.deadline.getTime() < Date.now()) {
     throw new ApiError('JOB_NOT_OPEN', 'Tin tuyển dụng đã đóng hoặc đã hết hạn nộp hồ sơ');
+  }
+  if (await isEmployerLocked(job.employerId)) {
+    throw new ApiError('JOB_NOT_OPEN', 'Tin tuyển dụng này đang tạm ngưng nhận hồ sơ. Bạn vui lòng chọn tin khác.');
   }
   if (await Application.exists({ jobId: job._id, candidateId: user.id })) {
     throw new ApiError('DUPLICATE_APPLICATION', 'Bạn đã ứng tuyển tin này rồi');
@@ -206,7 +228,7 @@ export async function withdraw(user, id) {
     throw new ApiError('FORBIDDEN', 'Bạn không phải chủ của đơn ứng tuyển này');
   }
   if (!WITHDRAWABLE.includes(application.status)) {
-    throw new ApiError('INVALID_STATUS_TRANSITION', `Không thể rút đơn ở trạng thái "${application.status}"`);
+    throw new ApiError('INVALID_STATUS_TRANSITION', `Không thể rút đơn ứng tuyển đang ở trạng thái "${STATUS_TEXT[application.status]}"`);
   }
 
   const updated = await Application.findOneAndUpdate(
@@ -303,14 +325,27 @@ async function notifyStatusChange(application, job, status, reason) {
   const notice = STATUS_NOTICE[status];
   if (!notice) return;
   const company = await Company.findById(job.companyId).select('name');
+  const companyName = company?.name ?? 'Nhà tuyển dụng';
   await createNotification({
     userId: application.candidateId,
     type: 'application_status',
     title: notice.title,
-    message: notice.message(job.title, company?.name ?? 'Nhà tuyển dụng', reason),
-    link: '/candidate/applications',
+    message: notice.message(job.title, companyName, reason),
+    link: `/candidate/applications?app=${application.id}`,
     meta: { applicationId: application.id, jobId: String(job._id), status },
   });
+  await emailResult(application, job, companyName, status, reason);
+}
+
+/**
+ * Thư kết quả (đề nghị, trúng tuyển, từ chối); trạng thái khác không có thư. Tắt email trong cài đặt thì không gửi.
+ * Không gửi trùng vì chỉ được gọi sau cập nhật trạng thái có điều kiện, và trạng thái chỉ đi tới.
+ */
+async function emailResult(application, job, companyName, status, reason) {
+  const candidate = await User.findById(application.candidateId).select('email fullName status notificationSettings');
+  if (!candidate?.email || candidate.status !== 'active' || !settingsOf(candidate).email) return;
+  const mail = resultEmail({ status, candidateName: candidate.fullName, jobTitle: job.title, companyName, applicationId: application.id, reason });
+  if (mail) await sendMail({ to: candidate.email, ...mail });
 }
 
 export async function getDetail(user, id) {
@@ -344,7 +379,7 @@ export async function getDetail(user, id) {
   const stats = (await messageStats([application._id], user.role)).get(application.id);
   const dto = {
     ...toDto(application),
-    job: jobSummary(job, company),
+    job: jobSummary(job, company, { forEmployer: isEmployer }),
     matchResult: matchResult ?? application.matchBreakdown ?? null,
     messages: stats,
   };
@@ -367,7 +402,7 @@ export async function updateStatus(user, id, { status, employerNote, rejectionRe
   if (!EMPLOYER_TRANSITIONS[application.status]?.includes(status)) {
     throw new ApiError(
       'INVALID_STATUS_TRANSITION',
-      `Không thể chuyển đơn từ "${application.status}" sang "${status}"`,
+      `Không thể chuyển đơn ứng tuyển từ "${STATUS_TEXT[application.status]}" sang "${STATUS_TEXT[status]}"`,
     );
   }
 

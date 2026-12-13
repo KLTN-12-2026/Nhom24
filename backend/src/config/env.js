@@ -79,6 +79,11 @@ export const env = {
   SMTP_PASS: str('SMTP_PASS', ''),
   SMS_PROVIDER: str('SMS_PROVIDER', 'mock'), // mock (ghi ra log) | tên provider đăng ký bằng registerSmsProvider
   REQUIRE_PHONE_OTP: bool('REQUIRE_PHONE_OTP', false),
+  // Xác minh số điện thoại: otp (mã gửi qua SMS_PROVIDER, mặc định) | firebase (Firebase Phone Auth, docs/XAC_MINH_SDT.md)
+  PHONE_VERIFY_PROVIDER: str('PHONE_VERIFY_PROVIDER', 'otp'),
+  FIREBASE_SERVICE_ACCOUNT_PATH: str('FIREBASE_SERVICE_ACCOUNT_PATH', ''), // đường dẫn tới khóa dịch vụ (JSON), không đưa vào Git
+  PHONE_SMS_PER_HOUR: num('PHONE_SMS_PER_HOUR', 3), // mỗi SMS thật tốn tiền: giới hạn theo tài khoản
+  PHONE_SMS_PER_DAY: num('PHONE_SMS_PER_DAY', 8),
   MAX_LICENSE_SIZE_MB: num('MAX_LICENSE_SIZE_MB', 5),
 
   // v1.15: đăng nhập bằng Google (Client ID kiểu OAuth Web). Trống thì POST /auth/google trả NOT_IMPLEMENTED.
@@ -105,7 +110,14 @@ export const env = {
   WALLET_CALLBACK_PER_MINUTE: Math.max(1, Math.floor(num('WALLET_CALLBACK_PER_MINUTE', 60))),
   WALLET_HOLD_STALE_MINUTES: Math.max(1, num('WALLET_HOLD_STALE_MINUTES', 10)),
   WALLET_MAINTENANCE_MINUTES: Math.max(1, num('WALLET_MAINTENANCE_MINUTES', 5)),
-  PAYMENT_PROVIDER: str('PAYMENT_PROVIDER', 'mock'), // mock | vnpay
+  PAYMENT_PROVIDER: str('PAYMENT_PROVIDER', 'mock'), // mock | vnpay | bank
+  // Nạp bằng QR chuyển khoản (PAYMENT_PROVIDER=bank, docs/THANH_TOAN.md)
+  PAYMENT_SIMULATE: bool('PAYMENT_SIMULATE', false), // chỉ có tác dụng khi không phải production
+  BANK_CODE: str('BANK_CODE', ''),
+  BANK_ACCOUNT_NUMBER: str('BANK_ACCOUNT_NUMBER', ''),
+  BANK_ACCOUNT_NAME: str('BANK_ACCOUNT_NAME', ''),
+  BANK_WEBHOOK_PROVIDER: str('BANK_WEBHOOK_PROVIDER', 'sepay'),
+  BANK_WEBHOOK_API_KEY: str('BANK_WEBHOOK_API_KEY', ''),
   PAYMENT_MOCK_SECRET: str('PAYMENT_MOCK_SECRET', ''), // trống: suy ra từ JWT_ACCESS_SECRET
   VNPAY_TMN_CODE: str('VNPAY_TMN_CODE', ''),
   VNPAY_HASH_SECRET: str('VNPAY_HASH_SECRET', ''),

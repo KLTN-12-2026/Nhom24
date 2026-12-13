@@ -7,6 +7,30 @@ const nz = (v) => (blank(v) ? null : typeof v === 'string' ? v.trim() : v);
 const monthIn = (s) => (s ? dayjs(`${s}-01`) : null);
 const monthOut = (d) => (d ? d.format('YYYY-MM') : null);
 
+// Ô trên biểu mẫu của từng tab; mỗi tab lưu riêng phần của mình.
+// `general` đồng bộ với GENERAL_REQUIRED ở backend/src/modules/candidates/service.js
+export const TAB_FIELDS = {
+  general: [
+    'fullName', 'headline', 'location', 'phone', 'dateOfBirth',
+    'totalYearsExperience', 'highestEducation', 'primaryField', 'seniority', 'about',
+  ],
+  goal: ['targetRole', 'targetCategory', 'expectedMin', 'expectedMax'],
+  skills: ['skills'],
+  experience: ['experiences'],
+  education: ['educations', 'certifications', 'languages'],
+};
+
+// Khóa gửi lên API trùng tên ô, trừ hai ô lương gộp thành expectedSalary
+const PAYLOAD_KEYS = { ...TAB_FIELDS, goal: ['targetRole', 'targetCategory', 'expectedSalary'] };
+
+const pick = (source, keys) => Object.fromEntries(keys.map((k) => [k, source[k]]));
+
+/** Phần payload của một tab */
+export const toTabPayload = (values, tab) => pick(toPayload(values), PAYLOAD_KEYS[tab]);
+
+/** Giá trị biểu mẫu của một tab lấy từ hồ sơ server */
+export const toTabFormValues = (profile, tab) => pick(toFormValues(profile), TAB_FIELDS[tab]);
+
 export function toFormValues(p) {
   return {
     fullName: p.fullName,
@@ -57,7 +81,8 @@ export function toPayload(v) {
     phone: nz(v.phone) ?? undefined,
     location: nz(v.location),
     about: nz(v.about),
-    dateOfBirth: v.dateOfBirth ? v.dateOfBirth.toISOString() : null,
+    // chỉ gửi ngày, tránh lệch một ngày do múi giờ
+    dateOfBirth: v.dateOfBirth ? v.dateOfBirth.format('YYYY-MM-DD') : null,
     targetRole: nz(v.targetRole),
     targetCategory: nz(v.targetCategory),
     expectedSalary: hasSalary ? { min: nz(v.expectedMin), max: nz(v.expectedMax), currency: 'VND' } : null,

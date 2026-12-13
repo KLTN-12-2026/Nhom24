@@ -22,6 +22,7 @@ const userSchema = new mongoose.Schema(
     phoneVerifiedAt: Date,
     role: { type: String, required: true, enum: ROLES },
     status: { type: String, required: true, enum: USER_STATUS, default: 'active' },
+    lockReason: { type: String, select: false }, // chỉ trả cho chính chủ sau khi đăng nhập đúng mật khẩu
     lastLoginAt: { type: Date },
     termsVersion: String, // v1.23: phiên bản Điều khoản + Quyền riêng tư đã đồng ý
     termsAcceptedAt: Date,

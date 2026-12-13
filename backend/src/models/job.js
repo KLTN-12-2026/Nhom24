@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { foldText } from '../utils/text.js';
 import { canonicalOrSame } from '../utils/provinces.js';
+import { User } from './user.js';
 import {
   AUTO_FLAG,
   EDUCATION,
@@ -110,5 +111,32 @@ jobSchema.index({ companyId: 1, submittedAt: -1 });
 jobSchema.index({ 'requiredSkills.normalized': 1 });
 jobSchema.index({ publishSource: 1, status: 1 });
 jobSchema.index({ pendingReason: 1, status: 1 });
+
+// ---------- Tin của nhà tuyển dụng bị khóa ----------
+// Lọc ngay lúc truy vấn, không sửa dữ liệu tin: mở khóa tài khoản là mọi thứ hiện lại.
+// "Truy vấn công khai" = lọc `status: 'published'` kèm `deadline` (openJobFilter) hoặc `_id` (tra một tin để dùng).
+// Truy vấn của admin và chủ tin không có dạng này nên vẫn thấy đủ. Chỗ tra bằng findById phải tự gọi isEmployerLocked.
+
+export const lockedEmployerIds = () => User.distinct('_id', { role: 'employer', status: 'locked' });
+
+export const isEmployerLocked = async (employerId) => Boolean(await User.exists({ _id: employerId, status: 'locked' }));
+
+const isPublicShape = (filter) => filter?.status === 'published' && (filter.deadline !== undefined || filter._id !== undefined);
+
+async function withoutLocked(filter) {
+  const ids = await lockedEmployerIds();
+  return ids.length ? { ...filter, $and: [...(filter.$and ?? []), { employerId: { $nin: ids } }] } : filter;
+}
+
+jobSchema.pre(['find', 'findOne', 'countDocuments', 'distinct'], async function hideLockedEmployers() {
+  const filter = this.getFilter();
+  if (isPublicShape(filter)) this.setQuery(await withoutLocked(filter));
+});
+
+jobSchema.pre('aggregate', async function hideLockedEmployersInAggregate() {
+  const pipeline = this.pipeline();
+  const match = pipeline[0]?.$match;
+  if (isPublicShape(match)) pipeline[0] = { $match: await withoutLocked(match) };
+});
 
 export const Job = mongoose.models.Job || mongoose.model('Job', jobSchema);

@@ -4,12 +4,13 @@ import { ApiError } from '../../utils/ApiError.js';
 import { isFreeEmail } from '../../utils/email.js';
 import { escapeRegex, skipOf } from '../../utils/queryHelpers.js';
 import { buildMeta } from '../../utils/response.js';
-import { foldText } from '../../utils/text.js';
+import { foldText, reasonSentence } from '../../utils/text.js';
 import { toPrivateCompanyDto } from '../companies/dto.js';
 import { licenseFileOf } from '../companies/verification.js';
 import { withCompanies } from '../jobs/service.js';
 import { createNotification } from '../notifications/service.js';
 import { recordEvent } from '../jobs/moderation.js';
+import { triggerJobClosed } from '../applications/jobClosed.js';
 
 const OWNER_FIELDS = 'fullName email phone status role';
 
@@ -82,7 +83,7 @@ export async function reviewCompany(admin, id, { decision, reason }) {
     title: approved ? 'Công ty đã được xác minh' : 'Hồ sơ xác minh công ty chưa được duyệt',
     message: approved
       ? `Công ty "${updated.name}" đã được xác minh. Nhãn "Đã xác minh" hiển thị trên trang công ty và các tin tuyển dụng.`
-      : `Hồ sơ xác minh của "${updated.name}" chưa được duyệt. Lý do: ${reason}. Bạn có thể bổ sung và gửi lại.`,
+      : `Hồ sơ xác minh của "${updated.name}" chưa được duyệt. ${reasonSentence('Lý do', reason)} Bạn có thể bổ sung và gửi lại.`,
     link: '/employer/company/verification',
     meta: { companyId: updated.id },
   });
@@ -204,7 +205,7 @@ export async function resolveReport(admin, id, { action, note, lockAccount }) {
     if (lockAccount) {
       const owner = await User.findOneAndUpdate(
         { _id: job.employerId, role: 'employer' },
-        { status: 'locked' },
+        { status: 'locked', lockReason: note },
         { new: true },
       );
       if (owner) {
@@ -216,10 +217,11 @@ export async function resolveReport(admin, id, { action, note, lockAccount }) {
       userId: job.employerId,
       type: 'job_rejected',
       title: 'Tin tuyển dụng bị gỡ do báo cáo vi phạm',
-      message: `Tin "${job.title}" đã bị gỡ sau khi quản trị viên xem xét báo cáo. Ghi chú: ${note}${lockedAccount ? '. Tài khoản của bạn đã bị khóa.' : ''}`,
+      message: [`Tin "${job.title}" đã bị gỡ sau khi quản trị viên xem xét báo cáo.`, reasonSentence('Ghi chú', note), lockedAccount && 'Tài khoản của bạn đã bị khóa.'].filter(Boolean).join(' '),
       link: `/employer/jobs/${job.id}/edit`,
       meta: { jobId: job.id },
     });
+    await triggerJobClosed(job.id, 'removed');
   }
   return { id: report.id, status: 'resolved', resolution: 'remove', lockedAccount };
 }

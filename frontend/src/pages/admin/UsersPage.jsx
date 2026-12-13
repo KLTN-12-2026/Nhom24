@@ -1,6 +1,7 @@
 import { LockOutlined, UnlockOutlined } from '@ant-design/icons';
-import { App, Button, Input, Popconfirm, Select, Table } from 'antd';
+import { App, Button, Input, Modal, Popconfirm, Select, Table } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { listUsers, updateUserStatus } from '../../api/admin';
 import { getErrorMessage } from '../../api/axios';
@@ -28,6 +29,8 @@ export default function AdminUsersPage() {
   const q = searchParams.get('q') || undefined;
   const page = Number(searchParams.get('page')) || 1;
   const limit = 10;
+  const [lockTarget, setLockTarget] = useState(null); // người dùng đang được hỏi lý do khóa
+  const [lockReason, setLockReason] = useState('');
 
   const setParams = (patch) => {
     const next = new URLSearchParams(searchParams);
@@ -43,7 +46,7 @@ export default function AdminUsersPage() {
   });
 
   const toggle = useMutation({
-    mutationFn: ({ id, to }) => updateUserStatus(id, to),
+    mutationFn: ({ id, to, reason }) => updateUserStatus(id, to, reason),
     onSuccess: (u, { to }) => {
       message.success(to === 'locked' ? `Đã khóa tài khoản ${u.email}` : `Đã mở khóa tài khoản ${u.email}`);
       queryClient.invalidateQueries({ queryKey: ['admin-users'] });
@@ -81,26 +84,36 @@ export default function AdminUsersPage() {
       render: (_, u) => {
         const locking = u.status === 'active';
         const loading = toggle.isPending && toggle.variables?.id === u.id;
+        const button = (
+          <Button
+            size="small"
+            danger={locking}
+            icon={locking ? <LockOutlined /> : <UnlockOutlined />}
+            loading={loading}
+            disabled={u.id === me?.id || u.deleted || (toggle.isPending && !loading)}
+            title={u.id === me?.id ? 'Không thể khóa chính mình' : u.deleted ? 'Tài khoản đã được xóa' : undefined}
+            onClick={
+              locking
+                ? () => {
+                    setLockReason('');
+                    setLockTarget(u);
+                  }
+                : undefined
+            }
+          >
+            {locking ? 'Khóa' : 'Mở khóa'}
+          </Button>
+        );
+        if (locking) return button;
         return (
           <Popconfirm
-            title={locking ? 'Khóa tài khoản này?' : 'Mở khóa tài khoản này?'}
-            description={locking ? 'Người dùng sẽ không đăng nhập hay dùng hệ thống được cho đến khi được mở khóa.' : undefined}
-            okText={locking ? 'Khóa' : 'Mở khóa'}
+            title="Mở khóa tài khoản này?"
+            okText="Mở khóa"
             cancelText="Hủy"
-            okButtonProps={{ danger: locking }}
-            onConfirm={() => toggle.mutate({ id: u.id, to: locking ? 'locked' : 'active' })}
+            onConfirm={() => toggle.mutate({ id: u.id, to: 'active' })}
             disabled={u.id === me?.id}
           >
-            <Button
-              size="small"
-              danger={locking}
-              icon={locking ? <LockOutlined /> : <UnlockOutlined />}
-              loading={loading}
-              disabled={u.id === me?.id || u.deleted || (toggle.isPending && !loading)}
-              title={u.id === me?.id ? 'Không thể khóa chính mình' : u.deleted ? 'Tài khoản đã được xóa' : undefined}
-            >
-              {locking ? 'Khóa' : 'Mở khóa'}
-            </Button>
+            {button}
           </Popconfirm>
         );
       },
@@ -110,6 +123,30 @@ export default function AdminUsersPage() {
   return (
     <div>
       <PageHeader title="Quản lý người dùng" subtitle="Tìm kiếm, khóa và mở khóa tài khoản" />
+      <Modal
+        title="Khóa tài khoản này?"
+        open={Boolean(lockTarget)}
+        okText="Khóa"
+        cancelText="Hủy"
+        okButtonProps={{ danger: true }}
+        onCancel={() => setLockTarget(null)}
+        onOk={() => {
+          toggle.mutate({ id: lockTarget.id, to: 'locked', reason: lockReason.trim() });
+          setLockTarget(null);
+        }}
+      >
+        <p>{lockTarget?.email} sẽ không đăng nhập hay dùng hệ thống được cho đến khi được mở khóa.</p>
+        <label htmlFor="lock-reason">Lý do khóa (không bắt buộc). Người bị khóa sẽ thấy lý do này khi đăng nhập.</label>
+        <Input.TextArea
+          id="lock-reason"
+          rows={3}
+          maxLength={500}
+          showCount
+          value={lockReason}
+          onChange={(e) => setLockReason(e.target.value)}
+          style={{ marginTop: 8, marginBottom: 12 }}
+        />
+      </Modal>
       <div className="panel panel__body">
         <div className="toolbar">
           <Input.Search

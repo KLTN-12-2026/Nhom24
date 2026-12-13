@@ -3,3 +3,6 @@ node_modules/
 backend/uploads/
 dist/
 docs/screenshots/
+# Ghi chú cá nhân, không đưa lên repo
+*.local.md
+PHAN_TICH.local.md

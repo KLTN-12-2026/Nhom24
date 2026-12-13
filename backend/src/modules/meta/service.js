@@ -57,6 +57,7 @@ export const getEnums = () => ({
     // v1.14
     maxLicenseSizeMb: env.MAX_LICENSE_SIZE_MB,
     requirePhoneOtp: env.REQUIRE_PHONE_OTP,
+    phoneVerifyProvider: env.PHONE_VERIFY_PROVIDER === 'firebase' ? 'firebase' : 'otp',
     applicationsPerDay: LIMITS.APPLICATIONS_PER_DAY,
     unverifiedJobSubmissionsPerDay: LIMITS.UNVERIFIED_JOB_SUBMISSIONS_PER_DAY,
   },

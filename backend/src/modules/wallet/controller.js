@@ -3,10 +3,11 @@ import { ApiError } from '../../utils/ApiError.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
 import { sendList, sendSuccess } from '../../utils/response.js';
 import * as admin from './admin.js';
+import * as bank from './bank.js';
 import * as orders from './orders.js';
 import * as service from './service.js';
 
-export const pricing = asyncHandler(async (req, res) => sendSuccess(res, service.pricing()));
+export const pricing = asyncHandler(async (req, res) => sendSuccess(res, { ...service.pricing(), ...bank.pricingFlags() }));
 export const getWallet = asyncHandler(async (req, res) => sendSuccess(res, await service.getWallet(req.user)));
 
 export const listTransactions = asyncHandler(async (req, res) => {
@@ -39,6 +40,14 @@ export const mockIpn = asyncHandler(async (req, res) => {
 });
 
 export const mockPay = asyncHandler(async (req, res) => sendSuccess(res, await orders.mockPay(req.user, req.body)));
+
+// Webhook trả đúng định dạng nhà cung cấp mong đợi, không bọc { success, data }
+export const bankWebhook = asyncHandler(async (req, res) => {
+  const { status, body } = await bank.handleWebhook(req.headers, req.body);
+  res.status(status).json(body);
+});
+
+export const simulateBank = asyncHandler(async (req, res) => sendSuccess(res, await bank.simulatePayment(req.user, req.params.id)));
 
 // Admin
 export const adminOrders = asyncHandler(async (req, res) => {

@@ -1,9 +1,9 @@
-import { Button, Collapse, Pagination, Popconfirm, Segmented, App } from 'antd';
+import { Alert, Button, Collapse, Pagination, Popconfirm, Segmented, App } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { getErrorMessage } from '../../api/axios';
-import { listMyApplications, withdrawApplication } from '../../api/applications';
+import { getApplication, listMyApplications, withdrawApplication } from '../../api/applications';
 import ApplicationMessages from '../../components/ApplicationMessages';
 import ApplicationTimeline, { StatusHistory } from '../../components/ApplicationTimeline';
 import Chip from '../../components/Chip';
@@ -58,7 +58,7 @@ function ApplicationItem({ application, onWithdraw, withdrawing, focused, initia
         <div className="app-item__foot">
           <span>
             Nộp lúc {formatDateTime(application.createdAt)}
-            {job ? ` · ${formatSalary(job.salary)} · ${job.city}` : ''}
+            {job?.city ? ` · ${formatSalary(job.salary)} · ${job.city}` : ''}
           </span>
           {WITHDRAWABLE_STATUS.includes(application.status) && (
             <Popconfirm
@@ -153,6 +153,16 @@ export default function ApplicationsPage() {
     placeholderData: (prev) => prev,
   });
 
+  // Đơn trong liên kết cũ hơn 50 đơn mới nhất: tải riêng theo id (máy chủ chỉ trả đơn của chính mình) và đưa lên đầu
+  const outsideList = Boolean(focusId) && !status && page === 1 && Boolean(data) && !data.items.some((a) => a.id === focusId);
+  const focused = useQuery({
+    queryKey: ['applications', 'one', focusId],
+    queryFn: () => getApplication(focusId),
+    enabled: outsideList,
+    retry: false,
+  });
+  const items = outsideList && focused.data ? [focused.data, ...data.items] : (data?.items ?? []);
+
   const withdraw = useMutation({
     mutationFn: withdrawApplication,
     onSuccess: () => {
@@ -178,11 +188,14 @@ export default function ApplicationsPage() {
           options={[{ value: 'all', label: 'Tất cả' }, ...APPLICATION_STATUS.map((s) => ({ value: s, label: APPLICATION_STATUS_LABEL[s] }))]}
         />
       </div>
+      {outsideList && focused.isError && (
+        <Alert type="warning" showIcon style={{ marginBottom: 12 }} message="Không mở được đơn ứng tuyển trong liên kết." />
+      )}
       {isLoading ? (
         <JobListSkeleton count={3} />
       ) : isError ? (
         <ErrorState error={error} onRetry={refetch} />
-      ) : data.items.length === 0 ? (
+      ) : items.length === 0 ? (
         <EmptyState
           boxed
           title={status ? 'Không có đơn nào ở trạng thái này' : 'Bạn chưa nộp đơn ứng tuyển nào'}
@@ -197,7 +210,7 @@ export default function ApplicationsPage() {
       ) : (
         <>
           <div className="stack" style={{ opacity: isFetching ? 0.6 : 1 }}>
-            {data.items.map((a) => (
+            {items.map((a) => (
               <ApplicationItem
                 key={a.id}
                 application={a}

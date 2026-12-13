@@ -174,7 +174,7 @@ export const notifyOwner = (job, kind) =>
   createNotification({
     userId: job.employerId,
     ...TEXT[kind](job),
-    link: kind === 'published' ? '/employer/jobs' : `/employer/jobs/${job.id ?? job._id}/edit`,
+    link: `/employer/jobs/${job.id ?? job._id}/edit`,
     meta: { jobId: String(job.id ?? job._id) },
   });
 

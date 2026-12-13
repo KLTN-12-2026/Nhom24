@@ -143,13 +143,19 @@ describe('POST /auth/google', () => {
     expect((await User.findOne({ role: 'admin' })).googleId).toBeUndefined();
   });
 
-  it('từ chối tài khoản bị khóa', async () => {
+  it('từ chối tài khoản bị khóa, nói lý do cho đúng chủ tài khoản', async () => {
     const existing = await registerUser('candidate', 1, { email: 'nguoi.dung@gmail.com' });
-    await User.updateOne({ _id: existing.id }, { status: 'locked' });
+    await User.updateOne({ _id: existing.id }, { status: 'locked', lockReason: 'Spam tin nhắn' });
     googleReturns();
     const res = await google();
     expect(res.status).toBe(403);
-    expect(res.body.error.message).toBe('Tài khoản đã bị khóa');
+    expect(res.body.error.message).toBe('Tài khoản đã bị khóa. Lý do: Spam tin nhắn. Vui lòng liên hệ bộ phận hỗ trợ qua trang Liên hệ.');
+
+    // Email đã nối với tài khoản Google khác: không lộ lý do
+    await User.updateOne({ _id: existing.id }, { googleId: 'sub-cua-nguoi-khac' });
+    const other = await google();
+    expect(other.status).toBe(403);
+    expect(other.body.error.message).toBe('Tài khoản đã bị khóa. Vui lòng liên hệ bộ phận hỗ trợ qua trang Liên hệ.');
   });
 
   it('từ chối khi audience sai', async () => {

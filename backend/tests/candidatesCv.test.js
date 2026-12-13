@@ -3,7 +3,7 @@ import path from 'node:path';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { MOCK_CV_RAW, setMockResponder } from '../src/ai/providers/mock.js';
 import { env } from '../src/config/env.js';
-import { Application, CandidateProfile } from '../src/models/index.js';
+import { Application, CandidateProfile, User } from '../src/models/index.js';
 import { buildDocx, buildPdf } from './aiFixtures.js';
 import {
   API,
@@ -108,6 +108,29 @@ describe('POST /candidates/me/cv', () => {
 
     await upload(candidate, buildPdf(CV_TEXT), { query: { overwrite: 'true' } });
     expect((await profileOf(candidate)).location).toBe('Đà Nẵng');
+  });
+
+  it('điền số điện thoại vào tài khoản và ngày sinh vào hồ sơ; chỉ thay khi overwrite, giữ số đã xác minh', async () => {
+    const candidate = await registerUser('candidate');
+    const me = async () => (await request(app).get(`${API}/candidates/me`).set(candidate.auth)).body.data;
+    const reply = (phone, dateOfBirth) => setMockResponder(async () => ({ ...MOCK_CV_RAW, phone, dateOfBirth }));
+    await User.updateOne({ _id: candidate.id }, { $unset: { phone: '' }, phoneVerified: false });
+
+    reply('+84 912 345 678', '15/03/2001');
+    await upload(candidate);
+    expect(await me()).toMatchObject({ phone: '0912345678', dateOfBirth: '2001-03-15T00:00:00.000Z' });
+
+    reply('0987.654.321', '2000-01-02');
+    await upload(candidate);
+    expect(await me()).toMatchObject({ phone: '0912345678', dateOfBirth: '2001-03-15T00:00:00.000Z' });
+
+    await request(app).post(`${API}/candidates/me/cv/apply-parsed`).set(candidate.auth).send({ overwrite: true });
+    expect(await me()).toMatchObject({ phone: '0987654321', dateOfBirth: '2000-01-02T00:00:00.000Z' });
+
+    await User.updateOne({ _id: candidate.id }, { phoneVerified: true });
+    reply('0912345678', null);
+    await upload(candidate, buildPdf(CV_TEXT), { query: { overwrite: 'true' } });
+    expect(await me()).toMatchObject({ phone: '0987654321', phoneVerified: true, dateOfBirth: '2000-01-02T00:00:00.000Z' });
   });
 
   it('upload CV mới thay CV cũ: xóa file cũ nếu không có đơn nào tham chiếu', async () => {

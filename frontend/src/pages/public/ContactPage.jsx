@@ -34,18 +34,21 @@ export default function ContactPage() {
                 <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
               </dd>
             </div>
-            <div>
-              <dt>Địa chỉ</dt>
-              <dd>{CONTACT.address}</dd>
-            </div>
-            <div>
-              <dt>Giờ làm việc</dt>
-              <dd>{CONTACT.hours}</dd>
-            </div>
+            {CONTACT.address && (
+              <div>
+                <dt>Địa chỉ</dt>
+                <dd>{CONTACT.address}</dd>
+              </div>
+            )}
+            {CONTACT.hours && (
+              <div>
+                <dt>Giờ làm việc</dt>
+                <dd>{CONTACT.hours}</dd>
+              </div>
+            )}
           </dl>
           <p className="muted" style={{ marginTop: 12 }}>
-            Thông tin liên hệ là thông tin minh họa của đồ án. Nếu bạn gặp tin tuyển dụng yêu cầu nộp tiền hoặc có dấu hiệu lừa
-            đảo, hãy chọn chủ đề báo cáo ở biểu mẫu và nêu đường dẫn của tin.
+            Nếu bạn gặp tin tuyển dụng yêu cầu nộp tiền hoặc có dấu hiệu lừa đảo, hãy chọn chủ đề báo cáo ở biểu mẫu và nêu đường dẫn của tin.
           </p>
         </section>
 

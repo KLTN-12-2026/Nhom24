@@ -12,6 +12,7 @@ export const CV_JSON_SCHEMA = {
     fullName: nullable('string'),
     email: nullable('string'),
     phone: nullable('string'),
+    dateOfBirth: { type: ['string', 'null'], description: 'YYYY-MM-DD' },
     location: nullable('string'),
     summary: nullable('string'),
     skills: {
@@ -96,6 +97,8 @@ QUY TẮC AN TOÀN
 
 QUY TẮC TRÍCH XUẤT
 - Hôm nay là ${today}. Dùng mốc này khi CV ghi "hiện tại", "nay", "present".
+- phone: số điện thoại liên hệ của chính ứng viên (không lấy số của người tham chiếu).
+- dateOfBirth: ngày sinh của ứng viên, dạng YYYY-MM-DD (CV tiếng Việt ghi ngày trước tháng). Chỉ điền khi CV ghi đủ ngày, tháng, năm; chỉ có năm sinh hoặc tuổi thì để null.
 - skills: gom skill kỹ thuật, công cụ, kỹ năng mềm từ mọi phần của CV, kể cả công nghệ nêu trong kinh nghiệm. Ngoại ngữ (Tiếng Anh, Tiếng Nhật...) đưa vào "languages", KHÔNG đưa vào skills. type: ${SKILL_TYPE.join(' | ')}. Để "normalized" là null, hệ thống tự điền.
 - level của skill: chỉ đặt ${SKILL_LEVEL.filter((l) => l !== 'unknown').join(' | ')} khi CV nêu rõ mức độ cho chính skill đó (ví dụ "thành thạo", "nâng cao", "cơ bản", hoặc số năm dùng cụ thể cho skill đó). Các trường hợp còn lại, kể cả khi chỉ liệt kê tên skill hoặc suy đoán từ chức danh, đặt "unknown".
 - experiences: mỗi công việc/dự án có công ty. startDate, endDate dạng YYYY-MM. Đang làm thì isCurrent=true và endDate=null. technologies: công nghệ dùng trong vị trí đó.

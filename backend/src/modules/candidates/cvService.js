@@ -2,9 +2,10 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { normalizeSkills, parseCv } from '../../ai/index.js';
 import { env } from '../../config/env.js';
-import { Application, CandidateProfile } from '../../models/index.js';
+import { Application, CandidateProfile, User } from '../../models/index.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { resolveStoredPath, toStoredPath } from '../../utils/files.js';
+import { normalizePhone } from '../../utils/phone.js';
 import { toDto } from '../../utils/serialize.js';
 import { dropNulls, findProfile, refreshProfileEmbedding } from './service.js';
 
@@ -43,6 +44,7 @@ function fillProfile(profile, parsed, overwrite) {
     if (isEmpty(value)) return;
     if (overwrite || isEmpty(profile.get(key))) profile.set(key, dropNulls(value));
   };
+  assign('dateOfBirth', parsed.dateOfBirth);
   assign('about', parsed.summary);
   assign('location', parsed.location);
   assign('skills', parsed.skills?.length ? normalizeSkills(parsed.skills.map(dropNulls)) : []);
@@ -54,6 +56,19 @@ function fillProfile(profile, parsed, overwrite) {
   assign('highestEducation', parsed.highestEducation);
   assign('primaryField', parsed.primaryField);
   assign('seniority', parsed.seniority);
+}
+
+/**
+ * Số điện thoại nằm ở tài khoản (users.phone), cùng quy tắc điền/ghi đè với hồ sơ.
+ * Chỉ nhận số Việt Nam hợp lệ; số đã xác minh OTP không bao giờ bị CV thay.
+ */
+async function fillPhone(userId, value, overwrite) {
+  const phone = normalizePhone(value);
+  if (!phone) return;
+  await User.updateOne(
+    { _id: userId, phoneVerified: { $ne: true }, phone: overwrite ? { $ne: phone } : { $in: [null, ''] } },
+    { phone, phoneVerified: false },
+  );
 }
 
 /** Ghi kết quả phân tích thành công vào hồ sơ và tính lại embedding. Trả { cv, parsed } cho frontend */
@@ -69,6 +84,7 @@ async function saveParsed(profile, fileMeta, { parsed, textHash }, overwrite) {
   });
   fillProfile(profile, parsed, overwrite);
   await profile.save();
+  await fillPhone(profile.userId, parsed.phone, overwrite);
   await refreshProfileEmbedding(profile.id); // lỗi AI không chặn; embeddingHash lệch nghĩa là cần tính lại sau
 
   const saved = toDto(await CandidateProfile.findById(profile.id));
@@ -185,6 +201,7 @@ export async function applyParsed(user, { overwrite }) {
   const { profile, parsed } = await findProfileWithParsed(user);
   fillProfile(profile, parsed, overwrite);
   await profile.save();
+  await fillPhone(profile.userId, parsed.phone, overwrite);
   await refreshProfileEmbedding(profile.id);
   const saved = toDto(await CandidateProfile.findById(profile.id));
   return { cv: saved.cv, parsed };

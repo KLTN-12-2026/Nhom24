@@ -3,7 +3,7 @@ import { WALLET } from '../config/constants.js';
 
 const { ObjectId } = mongoose.Schema.Types;
 
-// Giữ chỗ điểm / lượt, đồng thời là khóa chống lặp khi bấm đúp (CONTRACT 6.26)
+// Giữ chỗ điểm / lượt, đồng thời là khóa chống lặp khi bấm đúp
 const walletHoldSchema = new mongoose.Schema(
   {
     userId: { type: ObjectId, ref: 'User', required: true },

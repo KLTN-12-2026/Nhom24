@@ -25,6 +25,8 @@ export const usersQuerySchema = z.object({
 
 export const userStatusBodySchema = z.object({
   status: z.enum(USER_STATUS, { errorMap: () => ({ message: 'Trạng thái phải là active hoặc locked' }) }),
+  // Lý do khóa: người bị khóa thấy khi đăng nhập
+  reason: z.string().trim().max(500, 'Lý do tối đa 500 ký tự').optional(),
 });
 
 export const jobsQuerySchema = z.object({

@@ -1,6 +1,7 @@
 import { DeleteOutlined, DownloadOutlined, EyeOutlined, RobotOutlined, SyncOutlined } from '@ant-design/icons';
 import { Alert, App, Button, Card, Descriptions, Flex, Popconfirm, Space, Typography, Upload } from 'antd';
 import { useMutation } from '@tanstack/react-query';
+import dayjs from 'dayjs';
 import { useEffect, useRef, useState } from 'react';
 import { getErrorCode, getErrorMessage } from '../../api/axios';
 import { applyParsedCv, deleteCv, downloadMyCv, getParsedCv, reparseCv, uploadCv } from '../../api/candidates';
@@ -94,6 +95,7 @@ function AiResult({ parsed, onApply, applying, onClose, onUseName }) {
         </Descriptions.Item>
         <Descriptions.Item label="Email">{parsed.email || '—'}</Descriptions.Item>
         <Descriptions.Item label="Điện thoại">{parsed.phone || '—'}</Descriptions.Item>
+        <Descriptions.Item label="Ngày sinh">{parsed.dateOfBirth ? dayjs(parsed.dateOfBirth).format('DD/MM/YYYY') : '—'}</Descriptions.Item>
         <Descriptions.Item label="Nơi ở">{parsed.location || '—'}</Descriptions.Item>
         <Descriptions.Item label="Số năm kinh nghiệm">{parsed.totalYearsExperience ?? '—'}</Descriptions.Item>
         <Descriptions.Item label="Học vấn cao nhất">{educationText(parsed.highestEducation)}</Descriptions.Item>

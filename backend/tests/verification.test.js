@@ -18,6 +18,7 @@ import {
   request,
   startDb,
   stopDb,
+  fillGeneral,
 } from './helpers.js';
 
 beforeAll(startDb, 120_000);
@@ -286,6 +287,7 @@ describe('Số điện thoại Việt Nam', () => {
 
   it('PUT /candidates/me lưu số điện thoại vào tài khoản; PUT /auth/phone đổi số thì mất xác minh', async () => {
     const candidate = await registerCandidateWithCv(1);
+    await fillGeneral(candidate.id);
     const put = await request(app).put(`${API}/candidates/me`).set(candidate.auth).send({ phone: '0901112233' });
     expect(put.status).toBe(200);
     expect(put.body.data.phone).toBe('0901112233');

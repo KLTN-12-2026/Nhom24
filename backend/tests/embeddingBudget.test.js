@@ -18,6 +18,7 @@ import {
   request,
   startDb,
   stopDb,
+  fillGeneral,
 } from './helpers.js';
 
 beforeAll(startDb, 120_000);
@@ -83,6 +84,7 @@ describe('embedding qua cầu dao ngân sách tổng (CONTRACT 7.9, v1.24)', () 
     expect((await Job.findById(job.id).select('+embedding')).embedding ?? []).toHaveLength(0);
 
     const candidate = await registerUser('candidate');
+    await fillGeneral(candidate.id);
     const put = await request(app)
       .put(`${API}/candidates/me`)
       .set(candidate.auth)

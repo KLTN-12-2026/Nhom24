@@ -1,5 +1,6 @@
 import { env } from '../../config/env.js';
 import { Application, CandidateProfile, Job, User } from '../../models/index.js';
+import { isEmployerLocked, lockedEmployerIds } from '../../models/job.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { skipOf } from '../../utils/queryHelpers.js';
 import { buildMeta } from '../../utils/response.js';
@@ -50,8 +51,40 @@ export async function getMe(user) {
   return withContact(await findProfile(user), user.id);
 }
 
+// Các ô của mục "Thông tin chung" (đều bắt buộc) và thông báo khi thiếu
+const GENERAL_REQUIRED = {
+  fullName: 'Vui lòng nhập họ và tên',
+  headline: 'Vui lòng nhập chức danh / tiêu đề hồ sơ',
+  location: 'Vui lòng nhập nơi ở',
+  phone: 'Vui lòng nhập số điện thoại hợp lệ',
+  dateOfBirth: 'Vui lòng chọn ngày sinh',
+  totalYearsExperience: 'Vui lòng nhập số năm kinh nghiệm',
+  highestEducation: 'Vui lòng chọn trình độ học vấn cao nhất',
+  primaryField: 'Vui lòng chọn lĩnh vực chính',
+  seniority: 'Vui lòng chọn cấp bậc hiện tại',
+  about: 'Vui lòng nhập giới thiệu bản thân',
+};
+
+/**
+ * Chỉ kiểm tra khi request có sửa mục "Thông tin chung": sau khi gộp với dữ liệu đang có, mọi ô phải có giá trị.
+ * Request chỉ sửa mục khác (kỹ năng, kinh nghiệm, isPublic...) không bị chặn dù hồ sơ còn thiếu.
+ */
+function assertGeneralComplete(body, user, profile) {
+  const fields = Object.keys(GENERAL_REQUIRED);
+  if (!fields.some((field) => body[field] !== undefined)) return;
+  const current = (field) => (field === 'fullName' || field === 'phone' ? user[field] : profile[field]);
+  const details = fields
+    .filter((field) => {
+      const value = body[field] !== undefined ? body[field] : current(field);
+      return value == null || (typeof value === 'string' && !value.trim());
+    })
+    .map((field) => ({ field, message: GENERAL_REQUIRED[field] }));
+  if (details.length) throw new ApiError('VALIDATION_ERROR', details[0].message, details);
+}
+
 export async function updateMe(user, body) {
   const profile = await findProfile(user);
+  assertGeneralComplete(body, user, profile);
 
   const { fullName, phone, ...profileFields } = body;
   if (fullName && fullName !== user.fullName) {
@@ -112,7 +145,11 @@ export async function removeAvatar(user) {
 
 export async function listSavedJobs(user, { page, limit }) {
   const profile = await findProfile(user);
-  const filter = { _id: { $in: profile.savedJobIds }, status: { $in: SAVED_VISIBLE_STATUS } };
+  const filter = {
+    _id: { $in: profile.savedJobIds },
+    status: { $in: SAVED_VISIBLE_STATUS },
+    employerId: { $nin: await lockedEmployerIds() }, // vẫn giữ trong danh sách đã lưu, chỉ ẩn khi chủ tin bị khóa
+  };
 
   const [jobs, total, applied] = await Promise.all([
     Job.find(filter).sort({ createdAt: -1 }).skip(skipOf({ page, limit })).limit(limit),
@@ -129,8 +166,8 @@ export async function listSavedJobs(user, { page, limit }) {
 }
 
 export async function saveJob(user, jobId) {
-  const job = await Job.findById(jobId).select('status');
-  if (!job) throw new ApiError('NOT_FOUND', 'Không tìm thấy tin tuyển dụng');
+  const job = await Job.findById(jobId).select('status employerId');
+  if (!job || (await isEmployerLocked(job.employerId))) throw new ApiError('NOT_FOUND', 'Không tìm thấy tin tuyển dụng');
   if (job.status !== 'published') throw new ApiError('JOB_NOT_OPEN', 'Chỉ lưu được tin đang tuyển');
 
   const { matchedCount } = await CandidateProfile.updateOne(
